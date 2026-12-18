@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Rain</title>
+<meta name="claude:search" content="Word Rain is a website for a small family of word games and study cards: a falling-words vocabulary game for Korean, Japanese and Spanish, a daily compound-word chain puzzle, and printable 100-word flashcard packs. It looks like a rainy night city with glowing yellow word tiles falling in 3D. Similar to a game studio landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&family=Noto+Sans+KR:wght@800&family=Noto+Sans+JP:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#10162b;--sky2:#1d2850;--ink:#f3f1ea;--mut:#a3abcf;--sun:#ffd23f;--cob:#1f3fd1;--ok:#5fe0b0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.6 Rubik,"Noto Sans KR","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}
+h2{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:900;letter-spacing:-1px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;width:min(calc(100% - 24px),760px);display:flex;align-items:center;gap:6px;padding:8px 8px 8px 18px;border-radius:99px;background:#10162b99;border:1px solid #ffffff22;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+nav b{font-weight:900;margin-right:auto;white-space:nowrap}nav b span{color:var(--sun)}
+nav a{text-decoration:none;font-size:15px;padding:10px 12px;border-radius:99px;white-space:nowrap}nav a:hover{background:#ffffff14}
+nav a.cta{background:var(--sun);color:#1a1530;font-weight:800}
+@media(max-width:560px){nav a.hide{display:none}}
+</style>
+<nav aria-label="Main"><b>Word <span>Rain</span></b><a class="hide" href="#games">Games</a><a class="hide" href="#cards">Cards</a><a class="cta" href="word-rain/index.html">Play</a></nav>
+
+<style>
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#3a2f70,transparent 60%),linear-gradient(var(--sky),var(--sky2))}
+.stage{position:absolute;inset:0;perspective:900px;perspective-origin:50% 35%;pointer-events:none}
+.fall{position:absolute;top:0;left:0;transform-style:preserve-3d;will-change:transform}
+.tile{padding:.35em .7em .45em;border-radius:.7em .7em .7em .25em;background:#ffffff1c;border:1px solid #ffffff33;font-weight:800;white-space:nowrap;backdrop-filter:blur(2px)}
+.tile.y{background:var(--sun);color:#1a1530;border-color:var(--sun);box-shadow:0 0 40px #ffd23f66}
+.hc{position:relative;z-index:2;text-align:center;padding:120px 20px 80px;max-width:880px}
+.hc h1{font-size:clamp(52px,11vw,128px);line-height:.95;margin:0;font-weight:900;letter-spacing:-3px}
+.hc h1 .ch{display:inline-block;animation:dr .8s cubic-bezier(.2,1.5,.4,1) both}
+.hc h1 .y{color:var(--sun)}
+@keyframes dr{from{transform:translateY(-120px) rotate(-8deg);opacity:0}}
+.hc p{font-size:clamp(18px,2.4vw,22px);color:var(--mut);max-width:34em;margin:22px auto 30px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.mag{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:99px;font-weight:800;font-size:18px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.mag.p{background:var(--sun);color:#1a1530;box-shadow:0 12px 40px #ffd23f55}
+.mag.s{border:2px solid #ffffff44}
+.city{position:absolute;left:0;bottom:0;width:100%;height:18vh;z-index:1}
+</style>
+<header class="hero" id="top">
+<div class="stage" id="stage" aria-hidden="true"></div>
+<div class="hc">
+<h1 aria-label="Word Rain"><span id="h1"></span></h1>
+<p>Small, beautiful word games that actually teach you something. Pop falling words in Korean, Japanese or Spanish, then crack today's word chain.</p>
+<div class="btns"><a class="mag p" href="word-rain/index.html">Play Word Rain</a><a class="mag s" href="word-chain/index.html">Today's Word Chain</a></div>
+</div>
+<svg class="city" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#0b1022" d="M0 100V60h18V40h14v20h10V30h22v30h8V50h16V20h20v40h12V45h18v15h10V35h24v25h14V55h10V25h18v35h12V50h20v10h8V38h22v22h10V48h16v12h14V30h20v30h12v40z"/><g fill="#ffd23f" opacity=".55"><rect x="50" y="36" width="3" height="4"/><rect x="104" y="28" width="3" height="4"/><rect x="190" y="42" width="3" height="4"/><rect x="250" y="32" width="3" height="4"/><rect x="345" y="38" width="3" height="4"/></g></svg>
+</header>
+
+<style>
+.mq{background:var(--sun);color:#1a1530;overflow:hidden;padding:14px 0;font-weight:900;font-size:22px}
+.mq div{display:flex;gap:40px;width:max-content;animation:mq 40s linear infinite}
+.mq span{white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<style>
+#games{padding:110px 0 90px}
+.lead{color:var(--mut);font-size:19px;max-width:40em;margin:0 0 40px}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.gc{position:relative;border-radius:28px;padding:30px;min-height:420px;display:flex;flex-direction:column;overflow:hidden;transform-style:preserve-3d;transition:transform .25s ease-out;text-decoration:none}
+.gc.r{background:linear-gradient(160deg,#25306a,#151c3a)}
+.gc.c{background:var(--cob)}
+.gc h3{font-size:34px;font-weight:900;margin:0 0 8px;letter-spacing:-.5px}
+.gc p{color:#d6daf0;margin:0 0 18px;max-width:28em}
+.gc .go{margin-top:auto;display:inline-flex;align-self:flex-start;min-height:48px;align-items:center;padding:0 22px;border-radius:99px;background:var(--sun);color:#1a1530;font-weight:800}
+.demo{flex:1;position:relative;margin:6px 0 20px;min-height:160px;transform:translateZ(40px)}
+.demo .tile{position:absolute;font-size:24px}
+.links{display:grid;gap:6px;justify-items:center}
+.lk{background:#fff;color:#11152b;font-weight:900;letter-spacing:6px;padding:8px 18px;border-radius:12px;font-size:20px;box-shadow:0 4px 0 #0003}
+.lk.g{background:#18b26b;color:#fff}.lk.m{background:#ffb703}
+.lj{font-size:12px;font-weight:600;opacity:.85}
+.spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),#ffffff1a,transparent 60%);opacity:0;transition:opacity .3s}
+.gc:hover .spot{opacity:1}
+</style>
+<section id="games"><div class="w">
+<h2 class="rv">Two games. Five minutes a day.</h2>
+<p class="lead rv">No sign-up, no ads, nothing to install. They run in your browser on any phone or laptop.</p>
+<div class="gg">
+<a class="gc r rv tilt" href="word-rain/index.html"><span class="spot"></span>
+<h3>Word Rain</h3><p>Words fall over a sleeping city. New ones show their meaning first, then it's up to you: tap the right meaning before they land.</p>
+<div class="demo" aria-hidden="true"><span class="tile" style="left:8%;top:6%">고양이</span><span class="tile y" style="left:42%;top:34%">猫</span><span class="tile" style="left:70%;top:4%">gato</span><span class="tile" style="left:22%;top:62%">하늘</span></div>
+<span class="go">Play now</span></a>
+<a class="gc c rv tilt" href="word-chain/index.html"><span class="spot"></span>
+<h3>Word Chain</h3><p>One puzzle a day. Six words, each joining the next: rain·bow, bow·tie, tie·break. Find the hidden links and share your grid.</p>
+<div class="demo links" aria-hidden="true"><span class="lk">SNOW</span><span class="lj">snowball</span><span class="lk g">BALL</span><span class="lj">ballpark</span><span class="lk m">PARK</span></div>
+<span class="go">Solve today's chain</span></a>
+</div>
+</div></section>
+
+<style>
+.stats{background:#0b1022;padding:70px 0}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;text-align:center}
+.sg strong{display:block;font-size:clamp(48px,7vw,76px);font-weight:900;color:var(--sun);line-height:1}
+.sg span{color:var(--mut)}
+</style>
+<section class="stats"><div class="w sg">
+<div><strong class="num" data-n="3">0</strong><span>languages</span></div>
+<div><strong class="num" data-n="300">0</strong><span>words with example sentences</span></div>
+<div><strong class="num" data-n="60">0</strong><span>daily chains ready</span></div>
+<div><strong class="num" data-n="0">0</strong><span>sign-ups needed</span></div>
+</div></section>
+
+<style>
+#cards{padding:110px 0}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.deck{position:relative;height:420px;perspective:1000px}
+.card{position:absolute;width:min(70%,300px);aspect-ratio:105/74;border-radius:18px;background:#fff;color:#10162b;display:grid;place-items:center;text-align:center;box-shadow:0 20px 50px #0007;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card b{font-size:46px;font-weight:900;line-height:1}.card i{font-style:normal;color:#5b6182;font-size:15px}
+.card.b{background:#fffbea}.card.b b{font-size:26px}
+.card{width:min(62%,270px)}.c1{left:0;top:0;transform:rotate(-8deg)}.c2{left:36%;top:24%;transform:rotate(6deg)}.c3{left:6%;top:56%;transform:rotate(-3deg)}
+.deck:hover .c1{transform:rotate(-14deg) translate(-20px,-10px)}.deck:hover .c2{transform:rotate(10deg) translate(20px,0)}
+.packs{display:grid;gap:12px;margin:24px 0}
+.pk{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1f}
+.pk em{font-style:normal;font-size:28px;font-weight:900;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--sun);color:#1a1530;flex:none}
+.pk div{flex:1}.pk small{display:block;color:var(--mut)}
+.pk .soon{font-size:13px;color:var(--sun);font-weight:700;white-space:nowrap}
+.ul{padding-left:20px;color:var(--mut)}.ul li{margin-bottom:6px}
+@media(max-width:820px){.cg{grid-template-columns:minmax(0,1fr)}.deck{height:340px}}
+</style>
+<section id="cards"><div class="w cg">
+<div class="deck rv" aria-hidden="true">
+<div class="card c1"><div><b>물</b><br><i>mul</i></div></div>
+<div class="card b c2"><div><b>water</b><br><i>물 좀 주세요. Some water, please.</i></div></div>
+<div class="card c3"><div><b>水</b><br><i>みず · mizu</i></div></div>
+</div>
+<div class="rv">
+<h2>Take the words offline.</h2>
+<p class="lead" style="margin-bottom:0">Word Rain Cards are printable flashcards: 100 everyday words per language, each with pronunciation, meaning and a sentence you can actually use.</p>
+<div class="packs">
+<div class="pk"><em>한</em><div><b>Korean Starter 100</b><small>Revised Romanization · polite 해요체 sentences</small></div><span class="soon">Coming soon</span></div>
+<div class="pk"><em>日</em><div><b>Japanese Starter 100</b><small>Hiragana readings · romaji · です/ます sentences</small></div><span class="soon">Coming soon</span></div>
+<div class="pk"><em>ñ</em><div><b>Spanish Starter 100</b><small>Every noun with its article and gender</small></div><span class="soon">Coming soon</span></div>
+</div>
+<ul class="ul"><li>Print double-sided on A4, cut, done. 8 cards a sheet.</li><li>Sorted by theme: home, food, places, time, verbs and more.</li><li>Every word on the cards is a word you can pop in Word Rain.</li></ul>
+</div>
+</div></section>
+
+<style>
+.how{padding:100px 0;background:linear-gradient(var(--sky),#1a2350)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:30px}
+.st{padding:26px;border-radius:22px;background:#ffffff0b;border:1px solid #ffffff1a}
+.st b{display:block;font-size:22px;margin:10px 0 6px}
+.st .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--sun);color:#1a1530;font-weight:900;font-size:24px}
+.st p{margin:0;color:var(--mut)}
+</style>
+<section class="how"><div class="w">
+<h2 class="rv">Learn it, test it, keep it.</h2>
+<div class="steps">
+<div class="st rv"><span class="ic">1</span><b>See it once</b><p>Every new word arrives with its meaning, so you never have to guess blindly.</p></div>
+<div class="st rv"><span class="ic">2</span><b>Catch it again</b><p>Next time it falls, you pick the meaning. Miss it and it comes back sooner.</p></div>
+<div class="st rv"><span class="ic">3</span><b>Review the misses</b><p>Each game ends with the words you got wrong, ready to study.</p></div>
+</div>
+</div></section>
+
+<style>
+.more{padding:90px 0;background:#0b1022}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin-top:26px}
+.mc{display:flex;flex-direction:column;gap:6px;padding:26px;border-radius:24px;text-decoration:none;min-height:200px;transition:transform .2s}
+.mc:hover{transform:translateY(-4px)}
+.mc h3{margin:0;font-size:28px;font-weight:900}
+.mc p{margin:0;opacity:.9}
+.mc span{margin-top:auto;font-weight:800}
+.m10{background:#e84a2f;color:#fff}.mrc{background:#e9eaec;color:#0d0e10}
+</style>
+<section class="more"><div class="w">
+<h2 class="rv">More from Wayfold</h2>
+<div class="mg">
+<a class="mc m10 rv" href="make-10/index.html"><h3>Make 10</h3><p>Four numbers, four operations, one target. Five daily puzzles from warm-up to hard.</p><span>Play today's five →</span></a>
+<a class="mc mrc rv" href="rate/index.html"><h3>Freelance Rate Calculator</h3><p>Work out the hourly and day rate you need from the life you want. Works in 15 currencies.</p><span>Find your rate →</span></a>
+</div>
+</div></section>
+<style>
+.end{padding:120px 0;text-align:center;position:relative;overflow:hidden}
+.blob{position:absolute;width:520px;height:520px;left:50%;top:50%;margin:-260px 0 0 -260px;background:radial-gradient(circle at 30% 30%,#ffd23f,#ff8a3d 55%,transparent 70%);filter:blur(60px);opacity:.28;animation:bl 14s ease-in-out infinite alternate;border-radius:42% 58% 63% 37%/41% 44% 56% 59%}
+@keyframes bl{to{transform:rotate(180deg) scale(1.15);border-radius:63% 37% 41% 59%/56% 59% 41% 44%}}
+.end .w{position:relative}
+footer{padding:28px 0;color:var(--mut);font-size:14px;border-top:1px solid #ffffff14}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+</style>
+<section class="end"><div class="blob" aria-hidden="true"></div><div class="w">
+<h2 class="rv">It's raining words.</h2>
+<p class="lead rv" style="margin:0 auto 30px">Thirty seconds to your first word. No account, ever.</p>
+<div class="btns rv"><a class="mag p" href="word-rain/index.html">Start playing</a></div>
+</div></section>
+<footer><div class="w"><span>Word Rain · made by Wayfold</span><span>Word lists are being reviewed by native speakers.</span></div></footer>
+
+<script>
+{
+const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* split-text title */
+const t="Word Rain";document.getElementById("h1").innerHTML=[...t].map((c,i)=>c===" "?" ":`<span class="ch${i>4?" y":""}" style="animation-delay:${i*.06}s">${c}</span>`).join("");
+/* marquee */
+const M=["물 water","水 mizu","agua","사랑 love","猫 neko","la luna","하늘 sky","雨 ame","el libro","꽃 flower","星 hoshi","la casa"];
+document.getElementById("mq").innerHTML=[...M,...M].map(s=>`<span>${s} ·</span>`).join("");
+/* 3D falling tiles in hero */
+const W=["물","水","agua","사랑","猫","luna","하늘","雨","libro","꽃","星","casa","바다","花","sol","별","友達","perro"];
+const stage=document.getElementById("stage");let tiles=[];
+function make(){stage.innerHTML="";tiles=W.map((w,i)=>{const el=document.createElement("span");el.className="tile fall"+(i%5===0?" y":"");el.textContent=w;stage.appendChild(el);return{el,x:Math.random(),y:Math.random()*1.2-.2,z:-200-Math.random()*900,v:.03+Math.random()*.05,r:(Math.random()-.5)*40,s:18+Math.random()*16}})}
+make();
+let mx=0,my=0;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const W=stage.clientWidth,H=stage.clientHeight;
+ for(const t of tiles){if(!red)t.y+=t.v*dt;if(t.y>1.1){t.y=-.15;t.x=Math.random()}
+  const px=(t.x-.5)*W*1.4+W/2-mx*t.z*.08,py=t.y*H-my*t.z*.05;
+  t.el.style.fontSize=t.s+"px";t.el.style.transform=`translate3d(${px}px,${py}px,${t.z}px) rotateY(${t.r+mx*20}deg)`;t.el.style.opacity=Math.max(.18,.7+t.z/1500)}
+ if(!document.hidden)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();requestAnimationFrame(frame)}});
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+/* counters */
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const el=e.target,n=+el.dataset.n;if(red||!n){el.textContent=n;return}let s=null;const st=ts=>{s??=ts;const k=Math.min(1,(ts-s)/1400);el.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}),{threshold:.5});
+document.querySelectorAll(".num").forEach(el=>co.observe(el));
+/* tilt + spotlight */
+if(!red&&matchMedia("(hover:hover)").matches){
+ document.querySelectorAll(".tilt").forEach(c=>{c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.transform=`perspective(900px) rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*10}deg)`;c.style.setProperty("--x",x*100+"%");c.style.setProperty("--y",y*100+"%")});c.addEventListener("pointerleave",()=>c.style.transform="")});
+ document.querySelectorAll(".mag").forEach(b=>{b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});b.addEventListener("pointerleave",()=>b.style.transform="")});
+}
+}
+</script>
+</body>
+</html>
