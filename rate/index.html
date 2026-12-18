@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freelance Rate Calculator</title>
+<meta name="claude:search" content="A freelance rate calculator: enter the take-home income you want, your yearly costs, your own tax rate, time off and billable hours, and it works out the hourly, day and project rate you need, with a floor rate that only covers costs. It looks like a precision instrument with a long horizontal scale and an orange pointer. Also called a freelancer pricing or day rate calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#0d0e10,#f1f2f4);--mut:light-dark(#5f646d,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--or:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:34px 0 10px}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-1px}
+header p{color:var(--mut);max-width:60ch;margin:10px 0 0}
+</style>
+<header class="w"><h1>What should you charge?</h1><p>Start from the life you want, not from what others charge. Enter your own numbers; nothing leaves your browser.</p></header>
+
+<style>
+.readout{padding:22px 0 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ro span{display:block;color:var(--mut);font-size:14px}
+.ro b{display:block;font-size:clamp(26px,4.5vw,44px);font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
+.ro.main b{color:var(--or)}
+@media(max-width:700px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scale{position:relative;height:96px;margin:14px 0 6px;border-top:2px solid var(--ink)}
+.ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%);height:18px}
+.ticks::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 2%);height:9px}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;white-space:nowrap;transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.mk i{display:block;width:2px;height:30px;margin:0 auto 4px;background:var(--mut)}
+.mk.t i{background:var(--or);width:4px;height:44px}
+.mk.t{color:var(--or);font-weight:700}
+.mk.f{color:var(--mut)}
+.scl{position:absolute;bottom:0;font-size:12px;color:var(--mut)}
+.note{color:var(--mut);font-size:14px;margin:0}
+</style>
+<section class="w" aria-live="polite">
+<div class="readout">
+<div class="ro main"><span>Hourly rate</span><b id="oH">–</b></div>
+<div class="ro"><span>Day rate</span><b id="oD">–</b></div>
+<div class="ro"><span>Monthly revenue needed</span><b id="oM">–</b></div>
+<div class="ro"><span>Billable hours a year</span><b id="oB">–</b></div>
+</div>
+<div class="scale" id="scale" aria-hidden="true"><div class="ticks"></div><div class="mk f" id="mkF"><i></i><span></span></div><div class="mk t" id="mkT"><i></i><span></span></div><span class="scl" style="left:0">0</span><span class="scl" id="sMax" style="right:0"></span></div>
+<p class="note" id="floorNote"></p>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:26px 0 40px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:18px;padding:22px}
+.panel h2{font-size:18px;margin:0 0 14px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.presets button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:99px;cursor:pointer}
+.presets button:hover{border-color:var(--or)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.f label{font-weight:500}
+.f small{grid-column:1/-1;color:var(--mut);font-size:13px;margin-top:-4px}
+.f input,.f select{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums}
+.f select{text-align:left}
+.unit{position:relative}.unit em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);pointer-events:none}.unit input{padding-right:28px}
+.bars{display:grid;gap:10px;margin:6px 0 16px}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.br div{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}.br div i{display:block;height:100%;border-radius:7px;transition:width .5s}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}
+.proj input{width:120px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:right}
+.big{white-space:nowrap;font-size:32px;font-weight:700;color:var(--or);font-variant-numeric:tabular-nums}
+.copy{min-height:48px;width:100%;margin-top:18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.warn{background:#ff4f0018;border-left:3px solid var(--or);padding:10px 12px;border-radius:6px;font-size:14px;margin-top:14px}
+.warn[hidden]{display:none}
+footer{padding:20px 0 40px;color:var(--mut);font-size:13px}
+</style>
+<main class="w grid">
+<section class="panel">
+<h2>Your numbers</h2>
+<div class="presets" role="group" aria-label="Starting points"><span style="color:var(--mut);font-size:14px;align-self:center">Start from a sample:</span><button data-p="ft">Full-time freelancer</button><button data-p="pt">Side gig</button><button data-p="st">Small studio</button></div>
+<div class="f"><label for="cur">Currency</label><select id="cur"></select><small id="curNote" hidden>The starting points use sample amounts sized for US dollars. Replace them with your own amounts in this currency.</small></div>
+<div class="f"><label for="inc">Take-home income you want, per year</label><input id="inc" type="number" inputmode="decimal" min="0" step="1000"><small>What you want to keep after tax and costs.</small></div>
+<div class="f"><label for="exp">Business costs, per year</label><input id="exp" type="number" inputmode="decimal" min="0" step="100"><small>Software, equipment, internet, workspace, insurance, fees.</small></div>
+<div class="f"><label for="tax">Your tax rate</label><span class="unit"><input id="tax" type="number" inputmode="decimal" min="0" max="80" step="1"><em>%</em></span><small>Your own estimate of the share of profit that goes to tax. Rules differ by country; check yours.</small></div>
+<div class="f"><label for="off">Weeks off per year</label><input id="off" type="number" inputmode="numeric" min="0" max="40" step="1"><small>Holidays, public holidays and sick days.</small></div>
+<div class="f"><label for="hpw">Hours you work per week</label><input id="hpw" type="number" inputmode="decimal" min="1" max="80" step="1"></div>
+<div class="f"><label for="bil">Share of hours you can bill</label><span class="unit"><input id="bil" type="number" inputmode="numeric" min="5" max="100" step="5"><em>%</em></span><small>The rest goes to admin, finding clients and learning. 50–70% is common.</small></div>
+<div class="f"><label for="buf">Safety buffer</label><span class="unit"><input id="buf" type="number" inputmode="numeric" min="0" max="100" step="5"><em>%</em></span><small>Extra for quiet months and late payers.</small></div>
+</section>
+
+<section class="panel">
+<h2>Where each hour's money goes</h2>
+<div class="bars" id="bars"></div>
+<h2 style="margin-top:22px">Price a project</h2>
+<div class="proj"><label for="ph">Hours you expect it to take</label><input id="ph" type="number" inputmode="decimal" min="0" step="1"></div>
+<div class="proj"><span>Price at your rate</span><span class="big" id="pp">–</span></div>
+<p class="note">Add 15–25% if the brief is vague. Projects nearly always grow.</p>
+<div class="warn" id="warn" hidden></div>
+<button class="copy" id="copy">Copy my rate summary</button>
+</section>
+</main>
+<footer class="w">Estimates only, not tax or financial advice. Your numbers stay in your browser. <a href="../index.html" style="color:inherit">More from Wayfold</a></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CUR=[["USD","$"],["EUR","€"],["GBP","£"],["INR","₹"],["LKR","Rs "],["KRW","₩"],["JPY","¥"],["AUD","A$"],["CAD","C$"],["SGD","S$"],["AED","AED "],["BRL","R$"],["NGN","₦"],["PHP","₱"],["Other",""]];
+$("cur").innerHTML=CUR.map(([c,s])=>`<option value="${c}">${c}${s&&c!=="Other"?" ("+s.trim()+")":""}</option>`).join("");
+const PRE={ft:{inc:60000,exp:6000,tax:25,off:6,hpw:40,bil:60,buf:10,ph:40},pt:{inc:15000,exp:1500,tax:20,off:4,hpw:12,bil:75,buf:10,ph:10},st:{inc:120000,exp:25000,tax:28,off:6,hpw:40,bil:55,buf:15,ph:80}};
+const F=["inc","exp","tax","off","hpw","bil","buf","ph"];
+const store={get(k,d){try{const v=localStorage.getItem("rate_"+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("rate_"+k,JSON.stringify(v))}catch{}}};
+function setVals(o){for(const k of F)if(k in o)$(k).value=o[k]}
+setVals(store.get("v",PRE.ft));$("cur").value=store.get("cur","USD");
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const sym=()=>(CUR.find(c=>c[0]===$("cur").value)||["",""])[1];
+const dec=()=>["JPY","KRW"].includes($("cur").value)?0:0;
+const money=(v,d=0)=>{const n=Math.round(v*10**d)/10**d;return sym()+n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d})};
+function calc(){
+ const inc=num("inc"),exp=num("exp"),tax=Math.min(80,Math.max(0,num("tax")))/100,off=Math.min(52,Math.max(0,num("off"))),hpw=Math.max(0,num("hpw")),bil=Math.min(100,Math.max(0,num("bil")))/100,buf=Math.max(0,num("buf"))/100;
+ const pretax=tax<1?inc/(1-tax):0, taxAmt=pretax-inc, base=pretax+exp, revenue=base*(1+buf), bufAmt=revenue-base;
+ const hours=(52-off)*hpw*bil;
+ return{inc,exp,taxAmt,bufAmt,revenue,base,hours,hourly:hours>0?revenue/hours:0,floor:hours>0?(exp+0)/hours:0,floorAll:hours>0?base/hours:0,day:hours>0?revenue/hours*hpw/5:0,hpw,off,bil};
+}
+let shown=null;
+function render(){
+ const r=calc();shown=r;
+ store.set("v",Object.fromEntries(F.map(k=>[k,$(k).value])));store.set("cur",$("cur").value);
+ const ok=r.hours>0&&r.revenue>0;
+ $("oH").textContent=ok?money(r.hourly):"–";$("oD").textContent=ok?money(r.day):"–";
+ $("oM").textContent=ok?money(r.revenue/12):"–";$("oB").textContent=r.hours>0?Math.round(r.hours).toLocaleString():"–";
+ // scale: 0 .. max(hourly*1.4)
+ const max=Math.max(1,r.hourly*1.4);
+ const pos=v=>Math.min(100,Math.max(0,v/max*100))+"%";
+ $("mkT").style.left=pos(r.hourly);$("mkT").querySelector("span").textContent=ok?"Your rate "+money(r.hourly):"";
+ $("mkF").style.left=pos(r.floorAll);$("mkF").querySelector("span").textContent=ok?"No buffer "+money(r.floorAll):"";
+ $("sMax").textContent=ok?money(max):"";
+ $("floorNote").textContent=ok?`Below ${money(r.floorAll)} an hour you earn less than you planned. Below ${money(r.floor)} an hour you don't even cover your costs.`:"Enter hours and billable share to see a rate.";
+ const parts=[["Your income",r.inc,"var(--ink)"],["Tax",r.taxAmt,"var(--mut)"],["Business costs",r.exp,"#8a8f98"],["Safety buffer",r.bufAmt,"var(--or)"]];
+ $("bars").innerHTML=parts.map(([l,v,c])=>{const per=r.hours>0?v/r.hours:0,w=r.revenue>0?v/r.revenue*100:0;return`<div class="br"><span>${l}</span><div><i style="width:${w}%;background:${c}"></i></div><b>${ok?money(per,2)+"/h":"–"}</b></div>`}).join("");
+ $("curNote").hidden=["USD","EUR","GBP","AUD","CAD","SGD"].includes($("cur").value);
+ const ph=num("ph");$("pp").textContent=ok&&ph>0?money(r.hourly*ph):"–";
+ const w=[];if(r.bil>.85)w.push("Billing more than 85% of your hours is rare; most freelancers spend a third of their time on admin and finding work.");
+ if(r.hpw>55)w.push("More than 55 hours a week is hard to keep up for a whole year.");
+ if(r.off<3)w.push("Fewer than 3 weeks off leaves no room for illness or public holidays.");
+ $("warn").hidden=!w.length;$("warn").textContent=w.join(" ");
+}
+document.querySelector("main").addEventListener("input",render);$("cur").addEventListener("change",render);
+document.querySelector(".presets").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;setVals(PRE[b.dataset.p]);render()});
+$("copy").onclick=async()=>{const r=shown;if(!r||!r.hours)return;const t=`My freelance rate\nHourly: ${money(r.hourly)}\nDay: ${money(r.day)}\nMonthly revenue needed: ${money(r.revenue/12)}\nBased on ${Math.round(r.hours)} billable hours a year, ${num("tax")}% tax, ${num("buf")}% buffer.`;try{await navigator.clipboard.writeText(t);$("copy").textContent="Copied"}catch{$("copy").textContent="Copy failed: select the numbers above"}setTimeout(()=>$("copy").textContent="Copy my rate summary",2200)};
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
