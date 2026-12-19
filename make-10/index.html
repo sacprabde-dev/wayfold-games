@@ -51,6 +51,7 @@ main{max-width:520px;margin:0 auto;padding:10px 18px 24px}
 .op.s{background:#fff;color:var(--bg)}
 .op:disabled{opacity:.4}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tools button:disabled{opacity:.45}
 .tools button{min-height:48px;border:2px solid #ffffff55;background:transparent;color:#fff;border-radius:14px;font-weight:700}
 .msg{min-height:28px;text-align:center;font-weight:700;margin:14px 0 0}
 .how{color:var(--mut);font-size:15px;text-align:center;margin:6px 0 0}
@@ -130,7 +131,7 @@ function dots(){$("dots").innerHTML=mode==="daily"?[0,1,2,3,4].map(i=>`<i class=
 function draw(popAll,popId){
  $("board").innerHTML=cur.tiles.map(t=>`<button class="t${cur.sel===t.id?" s":""}${popAll||t.id===popId?" pop":""}" data-id="${t.id}" aria-label="${txt(t.v)}">${fmt(t.v)}</button>`).join("");
  $("ops").innerHTML=Object.keys(OP).map(o=>`<button class="op${cur.op===o?" s":""}" data-o="${o}" ${cur.sel==null?"disabled":""} aria-label="${{"+":"plus","−":"minus","×":"times","÷":"divided by"}[o]}">${o}</button>`).join("");
- $("undo").disabled=!cur.hist.length;
+ $("undo").disabled=!cur.hist.length;$("reset").disabled=!cur.hist.length;
 }
 $("board").addEventListener("click",e=>{
  const b=e.target.closest(".t");if(!b)return;const id=+b.dataset.id;
