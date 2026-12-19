@@ -34,5 +34,6 @@ Before you announce anything
   - Post only from the Wayfold page.
 
 Credits
-  Language Arcade illustrations: Fluent Emoji by Microsoft Corporation, MIT licence
-  (https://github.com/microsoft/fluentui-emoji).
+  Language Arcade picture cards: OpenMoji (https://openmoji.org), CC BY-SA 4.0,
+  re-inked in riso colours by Wayfold. The re-inked pictures are shared under the
+  same licence. Fonts: Fraunces, Gaegu, Noto Sans (SIL Open Font License).
