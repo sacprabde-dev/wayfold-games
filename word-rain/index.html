@@ -72,11 +72,17 @@ button,select{font:inherit;color:inherit}
 @keyframes drop{from{transform:translateY(-80px);opacity:0}}
 .box h1 .y{color:var(--sun)}
 .box p{color:var(--mut);margin:10px 0 22px}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .opts button{min-height:64px;border:2px solid #ffffff22;background:var(--card);border-radius:16px;cursor:pointer;font-weight:600}
 .opts button[aria-pressed=true]{border-color:var(--sun);background:#ffd23f22}
 .opts button small{display:block;font-size:22px;font-weight:800}
-@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mine{text-align:left;background:var(--card);border-radius:16px;padding:14px;margin:-2px 0 14px;font-size:14px;color:var(--mut)}
+.mine[hidden]{display:none}
+.mine b{color:var(--ink)}.mine code{color:var(--sun)}
+.mine textarea{display:block;width:100%;margin-top:8px;min-height:140px;border:1px solid #ffffff33;border-radius:12px;background:#0b1022;color:var(--ink);font:16px/1.5 Rubik,"Noto Sans KR","Noto Sans JP",sans-serif;padding:10px;resize:vertical}
+.mineMsg{margin:8px 0;min-height:20px}.mineMsg.bad{color:var(--bad)}.mineMsg.ok{color:var(--ok)}
+.mineBtns{display:flex;gap:8px}.mineBtns button{flex:1;min-height:44px;border:1px solid #ffffff33;background:transparent;border-radius:12px;cursor:pointer;font-weight:600}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opts button:last-child:nth-child(odd){grid-column:1/-1}}
 .row{display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:18px;color:var(--mut);font-size:15px}
 .row input{width:22px;height:22px;accent-color:var(--sun)}
 .go{min-height:58px;width:100%;border:0;border-radius:18px;background:var(--sun);color:#1a1530;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 10px 30px #ffd23f44}
@@ -97,9 +103,15 @@ button,select{font:inherit;color:inherit}
 <h1 id="title" aria-label="Word Rain"></h1>
 <p>Words are falling. New words show their meaning first. After that, it's on you: tap the meaning before they hit the city.</p>
 <div class="opts" id="langs"></div>
+<div class="mine" id="mine" hidden>
+<label for="mineText"><b>Your words</b>, one per line: <code>word = meaning</code></label>
+<textarea id="mineText" rows="7" spellcheck="false" placeholder="gato = cat&#10;perro = dog&#10;casa = house&#10;libro = book"></textarea>
+<p class="mineMsg" id="mineMsg"></p>
+<div class="mineBtns"><button type="button" id="mineSample">Fill a sample</button><button type="button" id="mineCopy">Copy my list</button></div>
+</div>
 <label class="row"><input type="checkbox" id="roman" checked> Show reading hints</label>
 <button class="go" id="play">Play</button>
-<p class="tiny"><a href="../index.html" style="color:var(--sun)">All Wayfold games</a> · Keys 1–4 also work. 100 beginner words per language, the same as Word Rain Cards. Native-speaker review in progress.</p>
+<p class="tiny"><a href="../index.html" style="color:var(--sun)">All Wayfold games</a> · Keys 1–4 also work. 100 beginner words per language, the same as Word Rain Cards, or play your own list. Native-speaker review in progress.</p>
 </div>
 </div>
 
@@ -137,9 +149,17 @@ const field=$("field"),fx=$("fx"),ctx=fx.getContext("2d"),ansEl=$("ans");
 $("title").innerHTML=[..."Word"].map((c,i)=>`<span style="animation-delay:${i*.07}s">${c}</span>`).join("")+" "+[..."Rain"].map((c,i)=>`<span class="y" style="animation-delay:${(i+4)*.07}s">${c}</span>`).join("");
 
 const langs=$("langs");
-function drawLangs(){langs.innerHTML=Object.entries(SETS).map(([k,s])=>`<button data-l="${k}" aria-pressed="${k===lang}"><small>${s.flag}</small>${s.name}</button>`).join("")}
+function drawLangs(){langs.innerHTML=Object.entries(SETS).map(([k,s])=>`<button data-l="${k}" aria-pressed="${k===lang}"><small>${s.flag}</small>${s.name}</button>`).join("")+`<button data-l="my" aria-pressed="${lang==="my"}"><small>✎</small>My list</button>`;$("mine").hidden=lang!=="my";if(lang==="my")checkMine()}
+function parseMine(txt){const ok=[],bad=[],seen=new Set();txt.split(/\r?\n/).forEach((line,i)=>{const l=line.trim();if(!l)return;const m=l.match(/^(.+?)\s*(?:=|\t|\s-\s|:)\s*(.+)$/);if(!m){bad.push(i+1);return}const w=m[1].trim(),mean=m[2].trim();if(!w||!mean||seen.has(mean.toLowerCase())){bad.push(i+1);return}seen.add(mean.toLowerCase());ok.push([w,"",mean,"Mine"])});return{ok,bad}}
+function checkMine(){const r=parseMine($("mineText").value),msg=$("mineMsg");store.set("mine",$("mineText").value);
+ if(r.ok.length<4){msg.className="mineMsg bad";msg.textContent=`Add at least 4 words (you have ${r.ok.length}).`+(r.bad.length?` Check line ${r.bad.slice(0,5).join(", ")}.`:"");return null}
+ msg.className="mineMsg ok";msg.textContent=`${r.ok.length} words ready.`;if(r.bad.length){const s=document.createElement("span");s.style.color="var(--bad)";s.textContent=` Skipping line ${r.bad.slice(0,5).join(", ")}: it needs "word = meaning", and each meaning must be different.`;msg.appendChild(s)}return r.ok}
+$("mineText").value=store.get("mine","");
 drawLangs();
 langs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;store.set("lang",lang);drawLangs()});
+$("mineText").addEventListener("input",checkMine);
+$("mineSample").onclick=()=>{$("mineText").value="gato = cat\nperro = dog\ncasa = house\nlibro = book\nagua = water\nsol = sun";checkMine()};
+$("mineCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("mineText").value);$("mineCopy").textContent="Copied"}catch{$("mineCopy").textContent="Select the text and copy it"}setTimeout(()=>$("mineCopy").textContent="Copy my list",2000)};
 $("roman").checked=roman;$("roman").addEventListener("change",e=>{roman=e.target.checked;store.set("roman",roman)});
 
 /* sound */
@@ -165,7 +185,8 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 function start(){
  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch{}}
  ac?.resume?.();
- const set=SETS[lang];
+ let set=SETS[lang];
+ if(lang==="my"){const w=checkMine();if(!w){$("mineText").focus();return}set={name:"My list",font:"Rubik,'Noto Sans KR','Noto Sans JP'",w}}
  G={set,bag:[],again:[],seen:new Set(),words:[],score:0,combo:0,best:0,hp:3,hits:0,tries:0,missed:new Map(),t:0,spawnIn:.3,target:null,running:true};
  field.querySelectorAll(".w,.float").forEach(n=>n.remove());
  ["start","over","paused"].forEach(i=>$(i).hidden=true);
@@ -262,7 +283,7 @@ $("play").onclick=start;$("again").onclick=start;
 $("menu").onclick=$("quit").onclick=()=>{G&&(G.running=false);["over","paused"].forEach(i=>$(i).hidden=true);$("start").hidden=false};
 $("pause").onclick=pause;$("resume").onclick=resume;
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
-$("share").onclick=async()=>{const t=`Word Rain 🌧 ${SETS[lang].name}: ${G.score} pts, ${G.best} combo`;try{await navigator.clipboard.writeText(t);$("share").textContent="Copied!"}catch{$("share").textContent=t}setTimeout(()=>$("share").textContent="Copy my score",2500)};
+$("share").onclick=async()=>{const t=`Word Rain 🌧 ${G.set.name}: ${G.score} pts, ${G.best} combo`;try{await navigator.clipboard.writeText(t);$("share").textContent="Copied!"}catch{$("share").textContent=t}setTimeout(()=>$("share").textContent="Copy my score",2500)};
 const mb=$("mute");const drawMute=()=>{mb.textContent=muted?"✕":"♪";mb.setAttribute("aria-label",muted?"Sound off":"Sound on");mb.style.opacity=muted?.5:1};drawMute();
 mb.onclick=()=>{muted=!muted;store.set("muted",muted);drawMute()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lang,roman}));
