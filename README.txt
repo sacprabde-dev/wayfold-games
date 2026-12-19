@@ -32,3 +32,7 @@ Before you announce anything
   - Play each game once on your phone.
   - Korean, Japanese and Spanish words still need a native-speaker check.
   - Post only from the Wayfold page.
+
+Credits
+  Language Arcade illustrations: Fluent Emoji by Microsoft Corporation, MIT licence
+  (https://github.com/microsoft/fluentui-emoji).
