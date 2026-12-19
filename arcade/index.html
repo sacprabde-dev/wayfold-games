@@ -33,6 +33,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .langs button b{font-size:18px;margin-right:6px}
 .langs button[aria-pressed=true]{border-color:var(--sun);background:#ffd23f22;color:var(--sun)}
 .lnote{font-size:13px;color:var(--mut);margin-top:8px;min-height:20px}
+.dirs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--mut)}
+.dirs button{min-height:44px;padding:0 12px;border:1px solid #ffffff2a;background:transparent;border-radius:12px;font-size:14px}
+.dirs button[aria-pressed=true]{background:var(--cyan);color:#12002b;border-color:var(--cyan);font-weight:700}
+.daily{max-width:420px;margin:14px auto 0;font-size:14px}
+.daily .bar{height:12px;border-radius:6px;background:#ffffff1a;overflow:hidden;margin-top:6px}.daily .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--sun));border-radius:6px}
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.quick button{min-height:48px;padding:0 16px;border:0;border-radius:14px;background:var(--pink);color:#12002b;font-weight:800}
+.quick button+button{background:transparent;color:var(--sun);border:2px solid var(--sun)}
 .mq{overflow:hidden;border-block:3px solid var(--pink);background:#0008;margin:22px 0 0;position:relative;z-index:1}
 .mq div{display:flex;gap:40px;width:max-content;padding:10px 0;animation:mq 34s linear infinite;font-size:12px;color:var(--sun)}
 @keyframes mq{to{transform:translateX(-50%)}}
@@ -43,6 +51,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <p>Twelve little games, every style: 2D, 2.5D, 3D, word puzzles, audio, a cozy pond, sorting and a story. Pick a language, then pick a cabinet. Every game teaches the same words.</p>
 <div class="langs" id="langs" role="group" aria-label="Language"></div>
 <p class="lnote" id="lnote"></p>
+<div class="dirs" role="group" aria-label="Question direction"><span>Ask me:</span><button data-d="wm">Word → meaning</button><button data-d="mw">Meaning → word</button><button data-d="mix">Mixed</button></div>
+<div class="daily" id="daily"></div>
+<div class="quick"><button id="randB">🎲 Random game</button><button id="newB">★ New here? Start with Quick Pick</button></div>
 </header>
 <div class="mq px" aria-hidden="true"><div id="mq"></div></div>
 
@@ -73,6 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hud .nm{font-size:10px;color:var(--c,var(--pink));flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
 .hud .sc{font-size:13px;color:var(--sun);font-variant-numeric:tabular-nums}
 .hud .bs{font-size:10px;color:var(--mut)}
+@media(max-width:420px){.hud{gap:6px;padding:6px 8px}.hud button{min-width:40px;min-height:44px}.hud .nm{font-size:8px}}
 #stage{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
 #gl{position:absolute;inset:0;z-index:1}
@@ -119,14 +131,23 @@ const LANGS={ko:{name:"Korean",flag:"한"},ja:{name:"Japanese",flag:"日"},es:{n
 let LANG=store.get("lang","ko");if(!LANGS[LANG])LANG="ko";
 function myList(){let txt="";try{txt=JSON.parse(localStorage.getItem("wr_mine")||'""')||""}catch{}const out=[],seen=new Set();txt.split(/\r?\n/).forEach(l=>{const m=l.trim().match(/^(.+?)\s*(?:=|\t|\s-\s|:)\s*(.+)$/);if(m&&!seen.has(m[2].toLowerCase())){seen.add(m[2].toLowerCase());out.push([m[1].trim(),"",m[2].trim(),"Mine","",""])}});return out}
 function words(){if(LANG==="my"){const m=myList();return m.length>=4?m:null}return DATA[LANG]}
-const Q={W:[],bag:[],missed:new Map(),
- init(){this.W=words()||DATA.ko;this.bag=[];this.missed=new Map();this.prac=new Set()},
+let DIR=store.get("dir","wm");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function dayLog(){return store.get("days",{})}
+function streak(){const L=dayLog();let s=0;const d=new Date();if((L[today()]||0)<GOAL)d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if((L[k]||0)>=GOAL){s++;d.setDate(d.getDate()-1)}else break}return s}
+const GOAL=20;
+const sw=w=>Object.assign([w[2],"",w[0],w[3],w[4],w[5]],{_o:w});
+const Q={W:[],bag:[],again:[],missed:new Map(),prac:new Set(),
+ init(){this.W=words()||DATA.ko;this.bag=[];this.again=[];this.missed=new Map();this.prac=new Set()},
  next(n=3,filter){let pool=this.W;if(filter){pool=this.W.filter(filter);if(pool.length<n)pool=this.W}
-  if(!this.bag.length)this.bag=shuffle([...pool]);let t=this.bag.pop();if(filter&&!filter(t)){const c=this.bag.findIndex(filter);if(c>=0)t=this.bag.splice(c,1)[0]}
+  let t=null;if(this.again.length&&Math.random()<.4){const c=this.again.findIndex(x=>!filter||filter(x));if(c>=0)t=this.again.splice(c,1)[0]}
+  if(!t){if(!this.bag.length){const m=store.get("m_"+LANG,{}),un=pool.filter(w=>(m[w[0]]||0)<3),ma=pool.filter(w=>(m[w[0]]||0)>=3);this.bag=shuffle([...shuffle(ma).slice(0,Math.ceil(ma.length*.25)),...un]);if(!this.bag.length)this.bag=shuffle([...pool])}
+   t=this.bag.pop();if(filter&&!filter(t)){const c=this.bag.findIndex(filter);if(c>=0)t=this.bag.splice(c,1)[0]}}
   const same=shuffle(this.W.filter(x=>x[2]!==t[2]&&x[3]===t[3])),rest=shuffle(this.W.filter(x=>x[2]!==t[2]&&x[3]!==t[3]));
-  const k=Math.ceil((n-1)/2),opts=shuffle([t,...[...same.slice(0,k),...rest,...same.slice(k)].slice(0,n-1)]);return{t,opts,ci:opts.indexOf(t)}},
- miss(t){this.missed.set(t[0],t)},
- hit(t){this.prac.add(t[0]);const m=store.get("m_"+LANG,{});m[t[0]]=(m[t[0]]||0)+1;store.set("m_"+LANG,m)},prac:new Set()};
+  const k=Math.ceil((n-1)/2);let opts=shuffle([t,...[...same.slice(0,k),...rest,...same.slice(k)].slice(0,n-1)]);const ci=opts.indexOf(t);
+  if(cur&&cur.swap&&(DIR==="mw"||(DIR==="mix"&&Math.random()<.5)))return{t:sw(t),opts:opts.map(sw),ci};return{t,opts,ci}},
+ miss(t){t=t._o||t;this.missed.set(t[0],t);if(!this.again.includes(t))this.again.push(t)},
+ hit(t){t=t._o||t;this.prac.add(t[0]);const m=store.get("m_"+LANG,{});m[t[0]]=(m[t[0]]||0)+1;store.set("m_"+LANG,m);const L=dayLog(),d=today();L[d]=(L[d]||0)+1;const ks=Object.keys(L).sort();while(ks.length>60)delete L[ks.shift()];store.set("days",L)}};
 function mastered(){const m=store.get("m_"+LANG,{}),W=words()||[];return W.filter(w=>(m[w[0]]||0)>=3).length}
 
 /* ---------- sound ---------- */
@@ -138,7 +159,7 @@ const SFX={jump:()=>tone(520,.12,"square",.045,1.6),good:()=>{tone(784,.09,"squa
 function fit(g,text,maxW,px,w=800){let p=px;g.font=f(p,w);while(p>10&&g.measureText(text).width>maxW){p-=1;g.font=f(p,w)}return p}
 function wrap(g,text,maxW){const out=[];let line="";const parts=text.includes(" ")?text.split(" "):seg(text);const sep=text.includes(" ")?" ":"";for(const w of parts){const t=line?line+sep+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function banner(g,label,word,sub){if(state==="play"&&word&&word!=="…")say(word);const W=A.W,h=58;g.fillStyle="#0b0020e6";g.fillRect(0,0,W,h);g.fillStyle=A.c;g.fillRect(0,h-3,W,3);g.textAlign="center";g.textBaseline="middle";
+function banner(g,label,it){const word=it?it[0]:"…",sub=it?reading(it):"";if(it&&it._o)label=label.replace("THE MEANING OF","THE WORD FOR");if(state==="play"&&it)say((it._o||it)[0]);const W=A.W,h=58;g.fillStyle="#0b0020e6";g.fillRect(0,0,W,h);g.fillStyle=A.c;g.fillRect(0,h-3,W,3);g.textAlign="center";g.textBaseline="middle";
  g.fillStyle="#b7a8d9";g.font="9px 'Press Start 2P',monospace";g.fillText(label,W/2,12);fit(g,word,W-40,24);g.fillStyle="#f6f1ff";g.fillText(word,W/2,sub?31:35);if(sub){g.font=f(11,400);g.fillStyle="#b7a8d9";g.fillText(sub,W/2,48)}g.textAlign="left";g.textBaseline="alphabetic"}
 function hearts(g,n,x=12,y=74){g.fillStyle="#ff3d7f";g.font="16px sans-serif";g.fillText("♥".repeat(Math.max(0,n)),x,y);g.fillStyle="#ffffff33";g.fillText("♥".repeat(Math.max(0,3-n)),x+g.measureText("♥".repeat(Math.max(0,n))).width,y)}
 const reading=t=>roman&&t[1]?t[1]:"";let roman=true;
@@ -155,7 +176,7 @@ const fmtScore=s=>cur&&cur.unit?s+cur.unit:String(s);
 /* ---------- games ---------- */
 const GAMES=[
 /* 1 Kite Hop — 2D */
-{id:"kite",name:"Kite Hop",tag:"2D",c:"#2de2e6",desc:"Fly through the gap with the right meaning.",how:"Tap or press Space to flap. Each tower has two gaps, each with a meaning. Fly through the one that matches the word at the top. 3 hearts.",
+{id:"kite",swap:1,name:"Kite Hop",tag:"2D",c:"#2de2e6",desc:"Fly through the gap with the right meaning.",how:"Tap or press Space to flap. Each tower has two gaps, each with a meaning. Fly through the one that matches the word at the top. 3 hearts.",
 icon:'<path d="M40 8 60 38 40 68 20 38Z" fill="#2de2e6"/><path d="M40 68q-6 8 2 12t-4 10" stroke="#ffd23f" stroke-width="3" fill="none"/>',
 make(A){let k,T,sc,lives,spawn,spd,tt;function gh(){return clamp(A.H*.25,92,150)}
 function tower(){const q=Q.next(2),c1=rand(A.H*.32,A.H*.4),c2=rand(A.H*.68,A.H*.76),ok=Math.random()<.5?0:1;return{x:A.W+20,w:clamp(A.W*.13,56,96),q,gaps:[{y:c1,label:q.opts[0][2],ok:q.ci===0},{y:c2,label:q.opts[1][2],ok:q.ci===1}],p:0}}
@@ -174,17 +195,17 @@ draw(g){const W=A.W,H=A.H,gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"
   for(const gp of t.gaps){g.fillStyle="#2de2e6";g.fillRect(t.x-4,gp.y-G/2-8,t.w+8,8);g.fillRect(t.x-4,gp.y+G/2,t.w+8,8);
    const lw=Math.min(W*.42,190);g.fillStyle="#12002bdd";rr(g,t.x+t.w/2-lw/2,gp.y-15,lw,30,10);g.fill();g.strokeStyle="#2de2e6";g.lineWidth=2;g.stroke();g.fillStyle="#f6f1ff";g.textAlign="center";g.textBaseline="middle";fit(g,gp.label,lw-14,15,700);g.fillText(gp.label,t.x+t.w/2,gp.y+1);g.textAlign="left";g.textBaseline="alphabetic"}}
  const a=clamp(k.vy/(A.H*1.2),-.5,.6);g.save();g.translate(k.x,k.y);g.rotate(a);g.fillStyle="#ff3d7f";g.beginPath();g.moveTo(0,-k.r*1.2);g.lineTo(k.r,0);g.lineTo(0,k.r*1.2);g.lineTo(-k.r,0);g.closePath();g.fill();g.strokeStyle="#ffd23f";g.lineWidth=3;g.beginPath();g.moveTo(0,k.r*1.2);g.quadraticCurveTo(-k.r,k.r*2,-k.r*.4,k.r*2.8);g.stroke();g.restore();
- const nx=T.find(t=>!t.p);banner(g,"FLY THROUGH THE MEANING OF",nx?nx.q.t[0]:"…",nx?reading(nx.q.t):"");hearts(g,lives)},
+ const nx=T.find(t=>!t.p);banner(g,"FLY THROUGH THE MEANING OF",nx?nx.q.t:null);hearts(g,lives)},
 _auto(){const nx=T.find(t=>!t.p);const ty=nx?nx.gaps.find(g=>g.ok).y:A.H*.5;if(k.y>ty+8&&k.vy>-30)this.press()}}}},
 /* 2 Comet Tail — 2D */
-{id:"comet",name:"Comet Tail",tag:"2D",c:"#9dff5c",desc:"Eat the star with the right meaning.",how:"Swipe or use the arrow keys to turn. Three stars carry meanings: eat the one that matches the word at the top. Walls and your own tail end the run.",
+{id:"comet",swap:1,name:"Comet Tail",tag:"2D",c:"#9dff5c",desc:"Eat the star with the right meaning.",how:"Swipe or use the arrow keys to turn. Three stars carry meanings: eat the one that matches the word at the top. The edges wrap around; only biting your own tail ends the run. 3 hearts.",
 icon:'<g fill="#9dff5c"><rect x="14" y="40" width="10" height="10"/><rect x="26" y="40" width="10" height="10"/><rect x="38" y="40" width="10" height="10"/><rect x="38" y="28" width="10" height="10"/></g><path d="M62 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f"/>',
 make(A){let S,dir,q,stars,step,acc,sc,lives,cell,cols,rows,ox,oy,sx,sy;
 function placeStars(){q=Q.next(3);stars=[];for(let i=0;i<3;i++){let p,tries=0;do{p={x:1+Math.floor(Math.random()*(cols-2)),y:1+Math.floor(Math.random()*(rows-2))};tries++}while(tries<200&&(S.some(s=>s.x===p.x&&s.y===p.y)||stars.some(s=>Math.abs(s.x-p.x)+Math.abs(s.y-p.y)<4)||Math.abs(S[0].x-p.x)+Math.abs(S[0].y-p.y)<4));stars.push({...p,i})}}
 function turn(d){const L=dir;if(!(d.x===-L.x&&d.y===-L.y))dir2=d}let dir2=null;
 return{reset(){const top=64;cell=Math.floor(Math.min(A.W,A.H-top)/15);cols=Math.floor(A.W/cell);rows=Math.floor((A.H-top)/cell);ox=(A.W-cols*cell)/2;oy=top+(A.H-top-rows*cell)/2;const cx=Math.floor(cols/2),cy=Math.floor(rows/2);S=[{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];dir={x:1,y:0};dir2=null;step=.2;acc=0;sc=0;lives=3;placeStars()},
 update(dt){acc+=dt;while(acc>=step){acc-=step;if(dir2){dir=dir2;dir2=null}const h={x:S[0].x+dir.x,y:S[0].y+dir.y};
- if(h.x<0||h.y<0||h.x>=cols||h.y>=rows||S.some((s,i)=>i<S.length-1&&s.x===h.x&&s.y===h.y)){Q.miss(q.t);return A.over(sc)}
+ h.x=(h.x+cols)%cols;h.y=(h.y+rows)%rows;if(S.some((s,i)=>i<S.length-1&&s.x===h.x&&s.y===h.y)){Q.miss(q.t);return A.over(sc)}
  S.unshift(h);const st=stars.find(s=>s.x===h.x&&s.y===h.y);
  if(st){if(st.i===q.ci){sc++;Q.hit(q.t);A.score(sc);A.sfx("good");step=Math.max(.1,step*.96)}else{S.pop();lives--;Q.miss(q.t);A.toast(`${q.t[0]} = ${q.t[2]}`,"#ff3d7f");A.sfx("bad");if(S.length>3)S.pop();if(lives<=0)return A.over(sc)}placeStars()}else S.pop()}},
 press(x,y){sx=x;sy=y},move(x,y,down){if(!down||sx==null)return;const dx=x-sx,dy=y-sy;if(Math.hypot(dx,dy)<22)return;turn(Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)});sx=x;sy=y},
@@ -192,13 +213,14 @@ key(k,d){if(!d)return;const m={ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:
 draw(g){g.fillStyle="#07001a";g.fillRect(0,0,A.W,A.H);g.fillStyle="#12002b";g.fillRect(ox,oy,cols*cell,rows*cell);g.strokeStyle="#9dff5c55";g.lineWidth=2;g.strokeRect(ox,oy,cols*cell,rows*cell);
  S.forEach((s,i)=>{const t=1-i/S.length;g.fillStyle=i?`rgba(157,255,92,${.35+.65*t})`:"#f6f1ff";g.fillRect(ox+s.x*cell+1,oy+s.y*cell+1,cell-2,cell-2)});
  for(const s of stars){const cx=ox+s.x*cell+cell/2,cy=oy+s.y*cell+cell/2,r=cell*.5;g.fillStyle="#ffd23f";g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr2=i%2?r*.45:r;g.lineTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2)}g.closePath();g.fill();
-  const lab=q.opts[s.i][2];g.font=f(12,700);const lw=Math.min(g.measureText(lab).width+12,A.W*.4);let lx=clamp(cx-lw/2,4,A.W-lw-4),ly=cy-r-22;if(ly<66)ly=cy+r+4;g.fillStyle="#12002bdd";rr(g,lx,ly,lw,18,6);g.fill();g.fillStyle="#f6f1ff";g.textAlign="center";fit(g,lab,lw-8,12,700);g.fillText(lab,lx+lw/2,ly+13);g.textAlign="left"}
- banner(g,"EAT THE MEANING OF",q.t[0],reading(q.t));hearts(g,lives)},
+  const lab=q.opts[s.i][2];g.font=f(15,700);const lw=Math.min(g.measureText(lab).width+14,A.W*.45);let lx=clamp(cx-lw/2,4,A.W-lw-4),ly=cy-r-26;if(ly<66)ly=cy+r+4;g.fillStyle="#12002bee";rr(g,lx,ly,lw,22,7);g.fill();g.fillStyle="#f6f1ff";g.textAlign="center";fit(g,lab,lw-10,15,700);g.fillText(lab,lx+lw/2,ly+16);g.textAlign="left"}
+ banner(g,"EAT THE MEANING OF",q.t);hearts(g,lives)},
+onResize(){if(!S)return;const top=64;cell=Math.max(8,Math.floor(Math.min(A.W,A.H-top)/15));const nc=Math.max(5,Math.floor(A.W/cell)),nr=Math.max(5,Math.floor((A.H-top)/cell)),mx=p=>{p.x=Math.min(nc-1,Math.floor(p.x*nc/cols));p.y=Math.min(nr-1,Math.floor(p.y*nr/rows))};S.forEach(mx);(stars||[]).forEach(mx);cols=nc;rows=nr;ox=(A.W-cols*cell)/2;oy=top+(A.H-top-rows*cell)/2},
 _auto(){const tgt=stars.find(s=>s.i===q.ci);if(!tgt)return;const block=new Set(S.slice(0,-1).map(s=>s.x+","+s.y));stars.forEach(s=>{if(s!==tgt)block.add(s.x+","+s.y)});
  const st=S[0],prev=new Map([[st.x+","+st.y,null]]),qq=[st];while(qq.length){const c=qq.shift();if(c.x===tgt.x&&c.y===tgt.y)break;for(const d of[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){const n={x:c.x+d.x,y:c.y+d.y},key=n.x+","+n.y;if(n.x<0||n.y<0||n.x>=cols||n.y>=rows||block.has(key)||prev.has(key))continue;prev.set(key,{c,d});qq.push(n)}}
  let key=tgt.x+","+tgt.y,stp=null;if(!prev.has(key))return;while(prev.get(key)&&prev.get(key).c){const p=prev.get(key);if(p.c.x===st.x&&p.c.y===st.y){stp=p.d;break}key=p.c.x+","+p.c.y}if(stp&&!(stp.x===-dir.x&&stp.y===-dir.y))dir2=stp}}}},
 /* 3 Pop the Word — 2D */
-{id:"pop",name:"Pop the Word",tag:"2D",c:"#ff8a3d",desc:"Tap only the meaning that matches.",how:"Little creatures pop out holding meanings. Tap the one that matches the word at the top. A wrong tap costs a heart. 45 seconds.",
+{id:"pop",swap:1,name:"Pop the Word",tag:"2D",c:"#ff8a3d",desc:"Tap only the meaning that matches.",how:"Little creatures pop out holding meanings. Tap the one that matches the word at the top (or press 1–9 for the holes). A wrong tap costs a heart. 45 seconds.",
 icon:'<ellipse cx="40" cy="62" rx="26" ry="8" fill="#0b0020"/><circle cx="40" cy="44" r="16" fill="#ff8a3d"/><circle cx="34" cy="40" r="3" fill="#12002b"/><circle cx="46" cy="40" r="3" fill="#12002b"/><rect x="22" y="12" width="36" height="12" rx="4" fill="#f6f1ff"/>',
 make(A){let H,left,sc,lives,sp,q,since,fx;function geo(){const top=70,s=Math.min(A.W,A.H-top-10)*.92,x0=(A.W-s)/2,y0=top+(A.H-top-s)/2,c=s/3;return{s,x0,y0,c}}
 function newQ(){q=Q.next(4);since=0}
@@ -213,7 +235,8 @@ draw(g){const G=geo();g.fillStyle="#1a0638";g.fillRect(0,0,A.W,A.H);g.fillStyle=
   if(h.on){const yy=cy+r*.9-(r*1.3)*h.up;g.save();g.beginPath();g.rect(cx-G.c/2,cy-G.c/2,G.c,G.c*.5+r*.9);g.clip();g.fillStyle="#ff8a3d";g.beginPath();g.arc(cx,yy,r,0,7);g.fill();g.fillStyle="#12002b";g.beginPath();g.arc(cx-r*.35,yy-r*.15,r*.12,0,7);g.arc(cx+r*.35,yy-r*.15,r*.12,0,7);g.fill();g.restore();
    if(h.up>.6){const lab=q.opts[h.o][2],lw=G.c*.94;g.fillStyle="#f6f1ff";rr(g,cx-lw/2,yy-r-28,lw,24,8);g.fill();g.fillStyle="#12002b";g.textAlign="center";fit(g,lab,lw-10,14,700);g.fillText(lab,cx,yy-r-11);g.textAlign="left"}}});
  for(const fx1 of fx){g.globalAlpha=Math.min(1,fx1.t*2);g.fillStyle=fx1.c;g.font="16px 'Press Start 2P',monospace";g.textAlign="center";g.fillText(fx1.s,fx1.x,fx1.y-(.6-fx1.t)*60);g.textAlign="left"}g.globalAlpha=1;
- banner(g,"TAP THE MEANING OF",q.t[0],reading(q.t));hearts(g,lives);g.fillStyle="#f6f1ff";g.font="11px 'Press Start 2P',monospace";g.textAlign="right";g.fillText(Math.ceil(Math.max(0,left))+"s",A.W-10,80);g.textAlign="left"},
+ banner(g,"TAP THE MEANING OF",q.t);hearts(g,lives);g.fillStyle="#f6f1ff";g.font="11px 'Press Start 2P',monospace";g.textAlign="right";g.fillText(Math.ceil(Math.max(0,left))+"s",A.W-10,80);g.textAlign="left"},
+key(k,d){if(d&&/^[1-9]$/.test(k)){const G=geo(),i=+k-1;this.press(G.x0+(i%3+.5)*G.c,G.y0+(Math.floor(i/3)+.5)*G.c)}},noPressKey:1,
 _auto(){const G=geo();H.forEach((h,k)=>{if(h.on&&h.up>.7&&h.o===q.ci&&state==="play")this.press(G.x0+(k%3+.5)*G.c,G.y0+(Math.floor(k/3)+.5)*G.c)})}}}},
 /* 4 Match Pairs — word game */
 {id:"match",name:"Match Pairs",tag:"WORD",c:"#b07cff",desc:"Flip cards and pair each word with its meaning.",how:"All cards start face down. Flip two at a time: a word and its meaning make a pair. Clear the board in as few moves as you can.",
@@ -249,9 +272,9 @@ draw(g){g.fillStyle="#1d0a3a";g.fillRect(0,0,A.W,A.H);const G=geo();
 _auto(){if(wait>0)return;const t=tiles.find(t=>!t.used&&t.c===goal[got]);if(t)tap(t)}};
 function tap(t){if(t.c===goal[got]){t.used=1;got++;A.sfx("tap");if(got>=goal.length){const pts=mist?5:10;sc+=pts;if(!mist)Q.hit(q.t);say(q.t[0],1);A.score(sc);A.sfx("good");A.toast(`${q.t[0]} = ${q.t[2]}`,"#9dff5c");wait=1}}else{mist++;shake=.3;A.sfx("bad");if(mist===1)Q.miss(q.t)}}}},
 /* 6 Quick Pick — word game */
-{id:"quick",name:"Quick Pick",tag:"WORD",c:"#ff3d7f",desc:"Two meanings, one second. Pick fast.",how:"A word appears with two meanings. Tap the right side (or ←/→) as fast as you can. Faster answers score more. 15 words.",
+{id:"quick",swap:1,name:"Quick Pick",tag:"WORD",c:"#ff3d7f",desc:"Two meanings, one second. Pick fast.",how:"A word appears with two meanings. Tap the right side (or ←/→) as fast as you can. Faster answers score more. 15 words.",
 icon:'<rect x="8" y="46" width="30" height="24" rx="6" fill="#ff3d7f"/><rect x="44" y="46" width="30" height="24" rx="6" fill="#2de2e6"/><rect x="20" y="12" width="42" height="22" rx="6" fill="#f6f1ff"/>',
-make(A){let q,round,sc,t0,res,wait;function next(){round++;q=Q.next(2);t0=performance.now();res=null;wait=0;say(q.t[0])}
+make(A){let q,round,sc,t0,res,wait;function next(){round++;q=Q.next(2);t0=performance.now();res=null;wait=0;say((q.t._o||q.t)[0])}
 function geo(){const top=A.H*.5,h=Math.min(A.H*.32,180),w=(A.W-36)/2;return{top,h,w}}
 function answer(i){if(wait>0)return;const ms=performance.now()-t0;if(i===q.ci){const p=Math.round(50+Math.max(0,150-ms/12));sc+=p;Q.hit(q.t);A.score(sc);A.sfx("good");res={i,ok:1,p}}else{Q.miss(q.t);A.sfx("bad");res={i,ok:0}}wait=.7}
 return{reset(){round=0;sc=0;next()},
@@ -259,13 +282,13 @@ update(dt){if(wait>0){wait-=dt;if(wait<=0){if(round>=15)return A.over(sc);next()
 press(x,y){const G=geo();if(y<G.top)return;answer(x<A.W/2?0:1)},
 key(k,d){if(!d)return;if(k==="ArrowLeft"||k==="1")answer(0);if(k==="ArrowRight"||k==="2")answer(1)},noPressKey:1,
 draw(g){g.fillStyle="#1a0333";g.fillRect(0,0,A.W,A.H);const G=geo();g.textAlign="center";g.textBaseline="middle";
- g.fillStyle="#b7a8d9";g.font="9px 'Press Start 2P',monospace";g.fillText(`WORD ${round} / 15`,A.W/2,A.H*.1);fit(g,q.t[0],A.W-40,Math.min(64,A.H*.12));g.fillStyle="#f6f1ff";g.fillText(q.t[0],A.W/2,A.H*.27);if(reading(q.t)){g.font=f(14,400);g.fillStyle="#b7a8d9";g.fillText(reading(q.t),A.W/2,A.H*.36)}
+ g.fillStyle="#b7a8d9";g.font="9px 'Press Start 2P',monospace";g.fillText(`WORD ${round} / 15${q.t._o?" · WHICH WORD?":""}`,A.W/2,A.H*.1);fit(g,q.t[0],A.W-40,Math.min(64,A.H*.12));g.fillStyle="#f6f1ff";g.fillText(q.t[0],A.W/2,A.H*.27);if(reading(q.t)){g.font=f(14,400);g.fillStyle="#b7a8d9";g.fillText(reading(q.t),A.W/2,A.H*.36)}
  if(wait<=0){const el=(performance.now()-t0)/1000;g.fillStyle="#ff3d7f";g.fillRect(A.W/2-60,A.H*.42,Math.max(0,120-el*60),5)}
- [0,1].forEach(i=>{const x=12+i*(G.w+12);let col=i?"#2de2e6":"#ff3d7f";if(res){if(i===q.ci)col="#9dff5c";else if(res.i===i)col="#555"}g.fillStyle=col;rr(g,x,G.top,G.w,G.h,18);g.fill();g.fillStyle="#12002b";g.font=f(18,800);const lines=wrap(g,q.opts[i][2],G.w-20).slice(0,3);lines.forEach((ln,n)=>g.fillText(ln,x+G.w/2,G.top+G.h/2+(n-(lines.length-1)/2)*24));g.font="9px 'Press Start 2P',monospace";g.fillText(i?"→":"←",x+G.w/2,G.top+G.h-14)});
+ [0,1].forEach(i=>{const x=12+i*(G.w+12);let col=i?"#2de2e6":"#ff3d7f";if(res){if(i===q.ci)col="#9dff5c";else if(res.i===i)col="#555"}g.fillStyle=col;rr(g,x,G.top,G.w,G.h,18);g.fill();g.fillStyle="#12002b";g.font=f(18,800);const lines=wrap(g,q.opts[i][2],G.w-20).slice(0,3);lines.forEach((ln,n)=>g.fillText(ln,x+G.w/2,G.top+G.h/2+(n-(lines.length-1)/2)*24));g.font=f(14,700);g.fillText(i?"→":"←",x+G.w/2,G.top+G.h-14)});
  if(res&&res.ok){g.fillStyle="#9dff5c";g.font="14px 'Press Start 2P',monospace";g.fillText("+"+res.p,A.W/2,A.H*.45)}g.textAlign="left";g.textBaseline="alphabetic"},
 _auto(){if(wait<=0&&performance.now()-t0>250)answer(q.ci)}}}},
 /* 7 Star Catcher — 2.5D */
-{id:"catch",name:"Star Catcher",tag:"2.5D",c:"#2de2e6",desc:"Steer down the road and catch the right orb.",how:"Orbs with meanings fly toward you down a three-lane road. Tap a lane (or ←/→) to steer, and catch the orb that matches the word. Wrong orbs cost a heart.",
+{id:"catch",swap:1,name:"Star Catcher",tag:"2.5D",c:"#2de2e6",desc:"Steer down the road and catch the right orb.",how:"Orbs with meanings fly toward you down a three-lane road. Tap a lane (or ←/→) to steer, and catch the orb that matches the word. Wrong orbs cost a heart.",
 icon:'<path d="M30 14h20l22 58H8z" fill="#2a1060"/><path d="M40 14v58" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 5"/><circle cx="40" cy="30" r="5" fill="#2de2e6"/><circle cx="26" cy="50" r="7" fill="#ff3d7f"/><path d="M40 60l8 10H32z" fill="#f6f1ff"/>',
 make(A){let lane,lx,wave,sc,lives,spd,tt,posts;
 function newWave(){const q=Q.next(3);wave={q,d:1,done:0}}
@@ -281,10 +304,10 @@ draw(g){const W=A.W,H=A.H,hor=H*.3;const sky=g.createLinearGradient(0,0,0,hor);s
  for(const p of posts){for(const side of[-1,1]){const P=proj(p,0),x=W/2+side*P.half*1.1;g.fillStyle="#ffd23f";g.fillRect(x-2*P.s,P.y-30*P.s,4*P.s+1,30*P.s)}const P=proj(p,0);g.fillStyle="#ffd23f66";g.fillRect(W/2-1,P.y,2,8*P.s+1)}
  if(!wave.done||wave.d>-.12){for(let i=0;i<3;i++){const P=proj(Math.max(0,wave.d),i-1),r=34*P.s+4;if(wave.done&&i===lane)continue;g.fillStyle=["#ff3d7f","#ffd23f","#2de2e6"][i];g.beginPath();g.arc(P.x,P.y-r,r,0,7);g.fill();if(P.s>.25){const lab=wave.q.opts[i][2],lw=Math.min(W*.3,170)*Math.min(1,P.s*1.2);g.fillStyle="#12002bdd";rr(g,P.x-lw/2,P.y-r*2-26*P.s-8,lw,22*Math.max(.7,P.s),6);g.fill();g.fillStyle="#f6f1ff";g.textAlign="center";fit(g,lab,lw-8,15*Math.max(.7,P.s),700);g.fillText(lab,P.x,P.y-r*2-26*P.s+8*Math.max(.7,P.s));g.textAlign="left"}}}
  const P=proj(0,lx-1);g.fillStyle="#f6f1ff";g.beginPath();g.moveTo(P.x,H*.84);g.lineTo(P.x+26,H*.95);g.lineTo(P.x-26,H*.95);g.closePath();g.fill();g.fillStyle="#ff3d7f";g.fillRect(P.x-8,H*.95,16,4+Math.random()*5);
- banner(g,"CATCH THE MEANING OF",wave.q.t[0],reading(wave.q.t));hearts(g,lives)},
+ banner(g,"CATCH THE MEANING OF",wave.q.t);hearts(g,lives)},
 _auto(){lane=wave.q.ci}}}},
 /* 8 Word Runner — 3D */
-{id:"run",name:"Word Runner 3D",tag:"3D",c:"#9dff5c",desc:"Run through the gate with the right meaning.",how:"A 3D run through a neon city. Gates show three meanings: swipe, tap a side of the screen or use ←/→ to switch lanes and run through the one that matches the word.",
+{id:"run",swap:1,name:"Word Runner 3D",tag:"3D",c:"#9dff5c",desc:"Run through the gate with the right meaning.",how:"A 3D run through a neon city. Gates show three meanings: swipe, tap a side of the screen or use ←/→ to switch lanes and run through the one that matches the word.",
 icon:'<path d="M14 70 34 22h12l20 48z" fill="#2a1060"/><rect x="22" y="30" width="12" height="9" fill="#9dff5c"/><rect x="34" y="30" width="12" height="9" fill="#ffd23f"/><rect x="46" y="30" width="12" height="9" fill="#ff3d7f"/><circle cx="40" cy="58" r="6" fill="#f6f1ff"/>',
 make(A){let T3,R,scene,cam,runner,gates,lane,lx,sc,lives,spd,dist,ground,tex,ready=0,failed=0,lastW=0,lastH=0,decor=[],tt=0,sx=null;
 function load(){if(window.THREE){init();return}const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.onload=init;s.onerror=()=>failed=1;document.head.appendChild(s)}
@@ -311,7 +334,7 @@ move(x,y,down){if(!down||sx==null)return;if(Math.abs(x-sx)>40){lane=clamp(lane+M
 key(k,d){if(!d)return;if(k==="ArrowLeft"||k==="a")lane=Math.max(0,lane-1);if(k==="ArrowRight"||k==="d")lane=Math.min(2,lane+1)},noPressKey:1,
 draw(g){g.clearRect(0,0,A.W,A.H);if(failed){g.fillStyle="#12002b";g.fillRect(0,0,A.W,A.H);g.fillStyle="#f6f1ff";g.font=f(16,600);g.textAlign="center";g.fillText("3D could not start on this device.",A.W/2,A.H/2);g.textAlign="left";return}
  if(!ready){g.fillStyle="#12002b";g.fillRect(0,0,A.W,A.H);g.fillStyle="#9dff5c";g.font="12px 'Press Start 2P',monospace";g.textAlign="center";g.fillText("LOADING 3D…",A.W/2,A.H/2);g.textAlign="left";return}
- if(state!=="play")R.render(scene,cam);const nx=gates.find(gt=>!gt.done);banner(g,"RUN THROUGH THE MEANING OF",nx?nx.q.t[0]:"…",nx?reading(nx.q.t):"");hearts(g,lives)},
+ if(state!=="play")R.render(scene,cam);const nx=gates.find(gt=>!gt.done);banner(g,"RUN THROUGH THE MEANING OF",nx?nx.q.t:null);hearts(g,lives)},
 destroy(){if(R){gates.forEach(disposeGate);R.dispose();R.forceContextLoss?.();$("gl").innerHTML="";R=null;ready=0}},
 _auto(){const nx=gates?.find(gt=>!gt.done);if(nx)lane=nx.q.ci},_ready(){return ready||failed}}}},
 /* 9 Story Trip — story */
@@ -359,7 +382,7 @@ draw(g){g.fillStyle="#08142e";g.fillRect(0,0,A.W,A.H);const G=geo();g.textAlign=
  g.textAlign="left";g.textBaseline="alphabetic"},
 _auto(){if(wait<=0)choose(q.ci)}}}},
 /* 11 Word Fishing — cozy */
-{id:"fish",name:"Word Fishing",tag:"COZY",c:"#5fd0ff",desc:"A calm pond. Catch the fish with the right meaning.",how:"Fish swim by carrying meanings. Tap the one that matches the word at the top. No hearts here: a wrong catch just costs 3 seconds. 60 seconds.",
+{id:"fish",swap:1,name:"Word Fishing",tag:"COZY",c:"#5fd0ff",desc:"A calm pond. Catch the fish with the right meaning.",how:"Fish swim by carrying meanings. Tap the one that matches the word at the top, or press its number. No hearts here: a wrong catch just costs 3 seconds. 60 seconds.",
 icon:'<rect x="6" y="40" width="68" height="34" rx="8" fill="#145a8a"/><path d="M24 56q12-12 26 0q-14 12-26 0z" fill="#ffd23f"/><path d="M50 56l10-7v14z" fill="#ffd23f"/><path d="M40 6v34" stroke="#f6f1ff" stroke-width="2"/>',
 make(A){let F,q,left,sc,fx,tt,line;function top(){return 64}
 function relabel(){q=Q.next(Math.min(5,Math.max(3,Q.W.length-1)));const idx=shuffle(F.map((_,i)=>i));F.forEach((fh,i)=>{fh.o=null});q.opts.forEach((o,k)=>{if(F[idx[k]])F[idx[k]].o=k})}
@@ -371,10 +394,11 @@ draw(g){const T=top(),gr=g.createLinearGradient(0,T,0,A.H);gr.addColorStop(0,"#1
  g.strokeStyle="#ffffff22";g.lineWidth=2;for(let i=0;i<8;i++){const y=T+30+i*(A.H-T)/8;g.beginPath();for(let x=0;x<=A.W;x+=20)g.lineTo(x,y+Math.sin(x/40+tt*1.5+i)*4);g.stroke()}
  g.fillStyle="#2f9e5f";for(let i=0;i<6;i++){const x=(i*137)%A.W;g.beginPath();g.ellipse(x,A.H-10,20,40+Math.sin(tt+i)*6,0,0,7);g.fill()}
  for(const fh of F){const yy=fh.y+Math.sin(tt*2+fh.ph)*6,dir=Math.sign(fh.v);g.fillStyle=fh.c;g.beginPath();g.ellipse(fh.x,yy,26,14,0,0,7);g.fill();g.beginPath();g.moveTo(fh.x-dir*24,yy);g.lineTo(fh.x-dir*40,yy-12);g.lineTo(fh.x-dir*40,yy+12);g.closePath();g.fill();g.fillStyle="#0b3558";g.beginPath();g.arc(fh.x+dir*14,yy-3,3,0,7);g.fill();
-  if(fh.o!=null){const lab=q.opts[fh.o][2];g.font=f(13,700);const lw=Math.min(g.measureText(lab).width+16,A.W*.45);g.fillStyle="#08142ecc";rr(g,fh.x-lw/2,yy-40,lw,22,8);g.fill();g.fillStyle="#f6f1ff";g.textAlign="center";fit(g,lab,lw-10,13,700);g.fillText(lab,fh.x,yy-24);g.textAlign="left"}}
+  if(fh.o!=null){const vis=F.filter(x=>x.o!=null&&x.x>0&&x.x<A.W).sort((a,b)=>a.y-b.y),num=vis.indexOf(fh)+1,lab=(num?num+"  ":"")+q.opts[fh.o][2];g.font=f(13,700);const lw=Math.min(g.measureText(lab).width+16,A.W*.45);g.fillStyle="#08142ecc";rr(g,fh.x-lw/2,yy-40,lw,22,8);g.fill();g.fillStyle="#f6f1ff";g.textAlign="center";fit(g,lab,lw-10,13,700);g.fillText(lab,fh.x,yy-24);g.textAlign="left"}}
  if(line){g.strokeStyle="#f6f1ff";g.lineWidth=2;g.beginPath();g.moveTo(A.W/2,T);g.lineTo(line.x,line.y);g.stroke()}
  for(const e of fx){g.globalAlpha=Math.min(1,e.t*2);g.fillStyle=e.c;g.font="14px 'Press Start 2P',monospace";g.textAlign="center";g.fillText(e.s,e.x,e.y-(.8-e.t)*50);g.textAlign="left"}g.globalAlpha=1;
- banner(g,"CATCH THE MEANING OF",q.t[0],reading(q.t));g.fillStyle="#08142e";g.font="11px 'Press Start 2P',monospace";g.textAlign="right";g.fillText(Math.ceil(Math.max(0,left))+"s",A.W-10,80);g.textAlign="left"},
+ banner(g,"CATCH THE MEANING OF",q.t);g.fillStyle="#08142e";g.font="11px 'Press Start 2P',monospace";g.textAlign="right";g.fillText(Math.ceil(Math.max(0,left))+"s",A.W-10,80);g.textAlign="left"},
+key(k,d){if(d&&/^[1-5]$/.test(k)){const L=F.filter(x=>x.o!=null&&x.x>0&&x.x<A.W).sort((a,b)=>a.y-b.y)[+k-1];if(L)this.press(L.x,L.y+Math.sin(tt*2+L.ph)*6)}},noPressKey:1,
 _auto(){const fh=F.find(x=>x.o===q.ci&&x.x>20&&x.x<A.W-20);if(fh&&state==="play")this.press(fh.x,fh.y+Math.sin(tt*2+fh.ph)*6)}}}},
 /* 12 Basket Sort — sorting */
 {id:"sort",name:"Basket Sort",tag:"SORT",c:"#9dff5c",desc:"Toss each falling word into the right basket.",how:"Words fall one at a time. Tap the left or right side (or ←/→) to toss each into the basket for its group. The meaning shows after every toss. 20 words, 3 hearts.",
@@ -400,16 +424,19 @@ _auto(){if(!toss&&show<=0&&y>140){const right=mode==="theme"?cats.indexOf(cur[3]
 const TT="WAYFOLD LANGUAGE ARCADE";$("title").innerHTML=TT.split(" ").map((w,wi)=>[...w].map((ch,i)=>`<span style="animation-delay:${(wi*8+i)*.07}s">${ch}</span>`).join("")).join(" <br>");
 $("mq").innerHTML=Array(2).fill(GAMES.map(g=>`<span>★ ${g.name.toUpperCase()} · ${g.tag}</span>`).join("")).join("");
 const bestKey=g=>"best_"+g.id+"_"+LANG,bestOf=g=>store.get(bestKey(g),null);
-function drawLangs(){const mm=mastered();$("langs").innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===LANG}"><b>${l.flag}</b>${l.name}</button>`).join("");const n=$("lnote");if(LANG==="my"){const m=myList();n.textContent=m.length>=4?`Using your ${m.length} words from Word Rain's "My list".`:`Your list needs at least 4 words. Add them in Word Rain → My list. Until then the games use Korean.`}else n.textContent=`${DATA[LANG].length} words with example sentences · Mastered ${mm} / ${DATA[LANG].length} (3 correct answers each)`}
+function drawDaily(){const n=dayLog()[today()]||0,s=streak();$("daily").innerHTML=`<b>Today: ${Math.min(n,GOAL)} / ${GOAL} words</b>${n>=GOAL?" · goal done ✓":""}${s?` · 🔥 ${s}-day streak`:""}<div class="bar"><i style="width:${Math.min(100,n/GOAL*100)}%"></i></div>`;document.querySelectorAll(".dirs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===DIR))}
+function drawLangs(){drawDaily();const mm=mastered();$("langs").innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===LANG}"><b>${l.flag}</b>${l.name}</button>`).join("");const n=$("lnote");if(LANG==="my"){const m=myList();n.textContent=m.length>=4?`Using your ${m.length} words from Word Rain's "My list".`:`Your list needs at least 4 words. Add them in Word Rain → My list. Until then the games use Korean.`}else n.textContent=`${DATA[LANG].length} words with example sentences · Mastered ${mm} / ${DATA[LANG].length} (3 correct answers each)`}
 function drawMenu(){drawLangs();$("grid").innerHTML=GAMES.map((g,i)=>{const b=bestOf(g);return`<button class="cab" data-i="${i}" style="--c:${g.c}"><div class="scr"><span class="tag px">${g.tag}</span><svg viewBox="0 0 80 80" aria-hidden="true">${g.icon}</svg></div><div class="in"><h2 class="px">${g.name}</h2><p>${g.desc}</p><div class="best"><span>Best (${LANGS[LANG].name})</span><b>${b==null?"–":b+(g.unit||"")}</b></div></div></button>`}).join("")}
 drawMenu();
+document.querySelector(".dirs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DIR=b.dataset.d;store.set("dir",DIR);drawDaily()});
+$("randB").onclick=()=>open(Math.floor(Math.random()*GAMES.length));$("newB").onclick=()=>open(GAMES.findIndex(g=>g.id==="quick"));
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;LANG=b.dataset.l;store.set("lang",LANG);drawMenu()});
 $("grid").addEventListener("click",e=>{const b=e.target.closest(".cab");if(b)open(+b.dataset.i)});
 if(matchMedia("(hover:hover)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){$("grid").addEventListener("pointermove",e=>{const c=e.target.closest(".cab");document.querySelectorAll(".cab").forEach(x=>{if(x!==c)x.style.transform=""});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateY(-4px)`});$("grid").addEventListener("pointerleave",()=>document.querySelectorAll(".cab").forEach(x=>x.style.transform=""))}
 
 /* ---------- play ---------- */
 const cv=$("cv"),cx=cv.getContext("2d"),stage=$("stage");
-function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;A.W=r.width;A.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);if(game&&state!=="play")drawFrame()}
+function resize(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;A.W=r.width;A.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);game?.onResize?.();if(game&&state!=="play")drawFrame()}
 const ro=new ResizeObserver(resize);ro.observe(stage);
 function show(id){["ready","paused","over"].forEach(k=>$(k).hidden=k!==id)}
 function drawFrame(){if(!game)return;game.draw(cx);toasts.forEach(t=>{cx.globalAlpha=Math.min(1,t.t*2);cx.fillStyle="#12002bdd";cx.font=f(18,800);const w=Math.min(A.W-20,cx.measureText(t.text).width+30);rr(cx,(A.W-w)/2,A.H*.5-24,w,44,14);cx.fill();cx.fillStyle=t.col;cx.textAlign="center";fit(cx,t.text,w-20,18);cx.fillText(t.text,A.W/2,A.H*.5+5);cx.textAlign="left";cx.globalAlpha=1})}
@@ -419,7 +446,7 @@ function open(i){game?.destroy?.();lastSaid="";drawSpeak();cur=GAMES[i];A.c=cur.
  resize();Q.init();game=cur.make(A);game.reset();toasts=[];state="ready";show("ready");drawFrame();$("startB").focus();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)}
 function start(){lastSaid="";if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{}}ac?.resume?.();resize();Q.init();const keep=cur.id==="run"&&game;if(!keep){game?.destroy?.();game=cur.make(A)}game.reset();toasts=[];A.score(0);state="play";show(null);last=performance.now()}
 function endGame(s){if(state!=="play")return;state="over";A.sfx("over");const prev=bestOf(cur),better=prev==null||s>prev;if(better&&s>0)store.set(bestKey(cur),s);const nb=bestOf(cur);
- $("oTitle").textContent=cur.id==="story"?(s>=7?"What a day!":"Day over"):"Game over";$("oScore").textContent=fmtScore(s);$("oNew").textContent=(better&&prev!=null&&s>0?"NEW BEST! · ":"")+`${Q.prac.size} WORDS PRACTISED`;$("oBest").textContent=nb==null?"":"Best: "+nb+(cur.unit||"");$("gbest").textContent=nb==null?"":"BEST "+nb+(cur.unit||"");
+ $("oTitle").textContent=cur.id==="story"?(s>=7?"What a day!":"Day over"):"Game over";$("oScore").textContent=fmtScore(s);$("oNew").textContent=(better&&prev!=null&&s>0?"NEW BEST! · ":"")+`${Q.prac.size} WORDS PRACTISED · TODAY ${Math.min(dayLog()[today()]||0,GOAL)}/${GOAL}`;$("oBest").textContent=nb==null?"":"Best: "+nb+(cur.unit||"");$("gbest").textContent=nb==null?"":"BEST "+nb+(cur.unit||"");
  const m=[...Q.missed.values()].slice(0,10),rv=$("oRev");rv.innerHTML=m.length?"<h3>Words to review</h3>"+m.map(()=>"<div><b></b><span></span></div>").join(""):"";m.forEach((w,k)=>{const d=rv.children[k+1];d.children[0].textContent=w[0];d.children[1].textContent=w[2]});
  setTimeout(()=>{if(state==="over"){show("over");$("againB").focus()}},400)}
 function menu(){state="menu";cancelAnimationFrame(raf);game?.destroy?.();$("play").classList.remove("on");game=null;drawMenu()}
@@ -443,7 +470,8 @@ addEventListener("keydown",e=>{if(state==="menu")return;const k=e.key.length===1
  game.key?.(k,true)});
 addEventListener("keyup",e=>{if(state!=="play")return;const k=e.key.length===1?e.key.toLowerCase():e.key;game.key?.(k,false)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
-if(/[?&]test/.test(location.search))window.__arc={get game(){return game},get state(){return state},open,start,GAMES,setLang(l){LANG=l;drawMenu()}};
+if(/[?&]test/.test(location.search))if(/[?&]test/.test(location.search))Object.assign(window,{Q,sw,streak,dayLog,today});
+window.__arc={get game(){return game},get state(){return state},open,start,GAMES,setLang(l){LANG=l;drawMenu()}};
 }
 </script>
 </body>
