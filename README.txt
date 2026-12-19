@@ -6,6 +6,7 @@ What's inside
   word-chain/         Word Chain daily puzzle (60 days of puzzles)
   make-10/            Make 10 daily number puzzle (447 checked puzzles)
   rate/               Freelance Rate Calculator
+  arcade/             Language Arcade: 12 vocabulary minigames (2D, 2.5D, 3D, word, audio, sorting, story)
 
 All links between pages are relative, so the folder works anywhere as long as
 you upload it with this structure unchanged. No server code, no database.
