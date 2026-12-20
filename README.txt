@@ -35,5 +35,6 @@ Before you announce anything
 
 Credits
   Language Arcade picture cards: OpenMoji (https://openmoji.org), CC BY-SA 4.0,
-  re-inked in riso colours by Wayfold. The re-inked pictures are shared under the
-  same licence. Fonts: Fraunces, Gaegu, Noto Sans (SIL Open Font License).
+  recoloured by Wayfold. The recoloured pictures are shared under the same
+  licence. 3D: three.js (MIT), loaded from cdnjs. Fonts: Instrument Serif,
+  Manrope, Noto Sans (SIL Open Font License).
