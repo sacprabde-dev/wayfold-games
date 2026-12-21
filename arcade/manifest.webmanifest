@@ -1,0 +1,2 @@
+{"name":"Wayfold · The Language Arcade","short_name":"Wayfold","description":"Twelve tiny language games and a story. Every word you get right feeds Pip.","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#e8e2ff","theme_color":"#e8e2ff","categories":["education","games"],
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e8e2ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wayfold"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Wayfold · The Language Arcade</title>
 <meta name="description" content="A pocket world of twelve word games. Explore a small floating island and learn Korean, Japanese, Spanish or Workplace Korean words in 2D, 2.5D and 3D games. Free, no sign-up.">
 <meta name="claude:search" content="Wayfold, The Language Arcade: a small 3D floating island at dusk where each of twelve buildings is a vocabulary game: Kite Hop, Comet Tail, an isometric whack-a-mole garden, 3D card flips, isometric spelling blocks, a quiz show, a 2.5D road catcher, a 3D toon city runner, a layered story walk, listening, an underwater fishing game and a night market sorting game. Learn Korean, Japanese, Spanish or Workplace Korean with picture cards, read-aloud and a daily goal.">
@@ -64,14 +64,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 <canvas id="hubc" aria-label="A small floating island. Each building is a game. Use the list below the island if you prefer."></canvas>
 <div class="top"><div class="brand"><b>Wayfold</b><span>The Language Arcade</span></div><nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button role="tab" data-tab="games" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg><span>Games</span></button><button role="tab" data-tab="me" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></svg><span>Me</span></button></nav><div class="lwrap"><button class="lbtn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langs"></button><div class="lsel" id="langs" role="group" aria-label="Language I'm learning"></div></div></div>
 <div class="pk-stage">
- <div class="pk-copy"><h1 id="pkH">Pip runs<br>on words.</h1><p>Twelve tiny games and a story. Every word you get right feeds Pip. Skip a day and Pip just naps.</p></div>
+ <div class="pk-copy"><h1 id="pkH">Pip runs <br>on words.</h1><p>Twelve tiny games and a story. Every word you get right feeds Pip. Skip a day and Pip just naps.</p></div>
  <div class="pk-dev"><div class="pk-shell" role="group" aria-label="Wayfold Pocket">
-  <div class="pk-top"><span class="pk-led" id="pkLed" title="Words are ready to review"></span><span class="pk-brand">Wayfold <b>Pocket</b></span><span class="pk-batt" aria-hidden="true"><i></i></span></div>
+  <div class="pk-top"><span class="pk-led" id="pkLed" title="Words are ready to review"></span><span class="pk-brand">Wayfold <b>Pocket</b></span><button class="pk-inst" id="pkInst" hidden>Install app</button><span class="pk-batt" aria-hidden="true"><i></i></span></div>
   <div class="pk-bezel"><div class="pk-screen" id="pkScr" aria-live="polite">
    <div class="pk-pg" data-pg="0"><canvas id="pkPip" width="320" height="240" aria-hidden="true"></canvas><div class="pk-z" id="pkZ" aria-hidden="true">z<i>z</i><b>z</b></div><div class="pk-bars" id="pkBars"></div></div>
    <div class="pk-pg" data-pg="1" hidden><p class="pk-k">Word of the day</p><p class="pk-w" id="pkW"></p><p class="pk-m" id="pkM"></p><button class="pk-hear" id="pkHear">Hear it</button></div>
    <div class="pk-pg" data-pg="2" hidden><p class="pk-k">Story</p><p class="pk-w pk-ch" id="pkCh"></p><div class="pk-lamps" id="pkLamps"></div><p class="pk-m">Press A to continue</p></div>
-   <p class="pk-say" id="pkSay"></p><div class="pk-pgn" id="pkPgn" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="pk-pg" data-pg="3" hidden><p class="pk-k">Today's quests</p><ul class="pk-q" id="pkQ"></ul></div><p class="pk-say" id="pkSay"></p><div class="pk-pgn" id="pkPgn" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div></div>
   <div class="pk-ctrl">
    <div class="pk-dpad"><button class="u" data-pg="-1" aria-label="Previous screen"></button><button class="l" data-pg="-1" aria-label="Previous screen"></button><button class="r" data-pg="1" aria-label="Next screen"></button><button class="d" data-pg="1" aria-label="Next screen"></button><i aria-hidden="true"></i></div>
@@ -345,10 +345,38 @@ html body .colo{background:var(--grape);color:#fff}html body .colo .big{font-fam
 }
 @media(prefers-reduced-motion:reduce){.pk-marq div,.pk-led.on,.pk-screen.nap .pk-z{animation:none}.pk-dev,.pk-dev:hover{transform:none}html body .cab.ins{animation:none}}
 </style>
+<style id="appmode">
+.pk-q{list-style:none;margin:8px 0 0;padding:0;text-align:left;font-size:11px;display:grid;gap:7px;min-width:190px}
+.pk-q li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}.pk-q i{width:11px;height:11px;border:2px solid var(--lcd)}.pk-q li.ok i{background:var(--lcd)}.pk-q li.ok{text-decoration:line-through;opacity:.75}
+.pk-inst{margin-left:auto;font-family:"Unbounded",sans-serif;font-weight:700;font-size:10px;color:#fff;background:var(--grape);border:0;border-radius:99px;padding:5px 10px;box-shadow:0 2px 0 #170f3a}
+.pk-inst+.pk-batt{margin-left:8px}
+html,body{overscroll-behavior:none}
+#idx.tabin .view:not([hidden]){animation:tabin .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tabin{from{opacity:0;transform:translateY(14px)}}
+.iosnote{display:none;margin:0 0 22px;padding:18px 22px;border-radius:24px;background:var(--grape);color:#fff;font-size:15px;line-height:1.5}.iosnote b{color:var(--lime)}
+body.ios-tab .iosnote{display:block}
+@media(max-width:760px){
+ html body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ html body input,html body textarea{-webkit-user-select:text;user-select:text}
+ html body .top{padding-top:max(14px,env(safe-area-inset-top))}
+ body.pocket[data-tab=home]{overflow:hidden;height:100svh}
+ body.pocket[data-tab=home] #idx,body.pocket[data-tab=home] .pk-marq,body.pocket[data-tab=home] .pk-copy p{display:none}
+ body.pocket[data-tab=home] #hub{height:calc(100svh - 66px - env(safe-area-inset-bottom));min-height:0}
+ body.pocket[data-tab=home] .pk-stage{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:calc(70px + env(safe-area-inset-top)) 14px 10px;height:100%}
+ body.pocket[data-tab=home] .pk-copy{align-self:stretch}
+ body.pocket[data-tab=home] .pk-copy h1{font-size:clamp(26px,7.4vw,34px);line-height:1}
+ body.pocket[data-tab=home] .pk-copy h1 br{display:none}
+ body.pocket[data-tab=home] .pk-dev{width:min(92vw,calc((100svh - 66px - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.62));transform:none}
+ body.pocket[data-tab=home] .pk-shadow{bottom:-18px}
+}
+@media(max-width:760px) and (max-height:640px){body.pocket[data-tab=home] .pk-copy{display:none}body.pocket[data-tab=home] .pk-dev{width:min(92vw,calc((100svh - 66px - 96px) / 1.62))}}
+@media(display-mode:standalone){html body .top .brand span{display:none}}
+@media(prefers-reduced-motion:reduce){#idx.tabin .view{animation:none}}
+</style>
 <section class="idx" id="idx">
 <div class="wrap">
  <div class="view" data-v="home"><h2 class="vh">Today <button class="duechip" id="dueC" hidden></button></h2><div class="today"><div class="prog" id="daily"></div><div class="wotd" id="wotd"></div></div></div>
- <div class="view" data-v="me"><h2 class="vh">Your progress</h2><div id="meStats" class="mestats"></div>
+ <div class="view" data-v="me"><h2 class="vh">Your progress</h2><p class="iosnote">To keep Wayfold on your phone like an app: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><div id="meStats" class="mestats"></div>
  <section class="wardrobe" aria-label="Pip's wardrobe"><div class="wdh"><div><h3 class="sh">Pip's wardrobe</h3><p>Play to unlock berets. Pip wears it on the island and in town.</p></div><canvas id="wdPip" width="260" height="260" aria-hidden="true"></canvas></div><div class="hats" id="hats" role="radiogroup" aria-label="Beret colour"></div></section>
  <section class="wbook" aria-label="Wordbook"><div class="wbh"><h3 class="sh">Wordbook <small id="wbN"></small></h3><div class="wbf" role="tablist" id="wbF"><button data-f="all" aria-selected="true">All</button><button data-f="due">Due now</button><button data-f="learn">Learning</button><button data-f="strong">Strong</button><button data-f="new">New</button></div></div><ol class="wbl" id="wbL"></ol><button class="ghost wbm" id="wbMore" hidden>Show all</button><p class="wbnote">Reviews are scheduled with FSRS, the same method Anki uses: each word comes back just before you'd forget it.</p></section><section class="league" id="league" aria-label="Weekly league"></section>
  <div class="bsec"><h3>Badges <small id="bCount"></small></h3><div class="badges" id="badges"></div></div></div>
@@ -5796,12 +5824,12 @@ function pkDraw(){if(!$("pkScr"))return;const d=pkData(),W=words()||DATA.ko,w=W[
  $("pkW").textContent=w[0];$("pkM").textContent=w[2]+(reading(w)?" · "+reading(w):"");
  $("pkCh").textContent=d.p>=12?"Done!":`Ch.${d.p+1}/12`;$("pkLamps").innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<d.p?"on":""}"></i>`).join("");
  $("pkLed").classList.toggle("on",d.due>0);$("pkScr").classList.toggle("nap",d.nap&&PK.pg===0);
- const say=PK.pg===1?"Press the word to hear it again.":PK.pg===2?(d.p?"Pip saved your place in town.":"A new town is waiting."):d.nap?"Pip is napping. Feed a word to wake up.":d.n>=GOAL?"Full! Anything more is dessert.":d.due?`${d.due} words came back. B for a quick round.`:d.n?`${GOAL-d.n} more words for a full belly.`:"Hungry. Press B for a quick game.";
+ $("pkQ").innerHTML=quests().map(([l,v,m])=>`<li class="${v>=m?"ok":""}"><i></i>${esc(l)}<b>${v}/${m}</b></li>`).join("");const say=PK.pg===3?"Finish all three for a full day.":PK.pg===1?"Press the word to hear it again.":PK.pg===2?(d.p?"Pip saved your place in town.":"A new town is waiting."):d.nap?"Pip is napping. Feed a word to wake up.":d.n>=GOAL?"Full! Anything more is dessert.":d.due?`${d.due} words came back. B for a quick round.`:d.n?`${GOAL-d.n} more words for a full belly.`:"Hungry. Press B for a quick game.";
  $("pkSay").textContent=say;$("pkPgn").querySelectorAll("i").forEach((e,i)=>e.classList.toggle("on",i===PK.pg));
  document.querySelectorAll(".pk-pg").forEach(e=>e.hidden=+e.dataset.pg!==PK.pg);
  const Wd=(words()||DATA.ko).slice(0,24).map(x=>`<span>${esc(x[0])}</span>`).join("");$("pkMq").innerHTML=Wd+Wd}
 function pkTone(f){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();tone(f,.05,"square",.03);tone(f*1.5,.05,"square",.02,.05)}catch{}try{navigator.vibrate&&navigator.vibrate(8)}catch{}}
-function pkPage(dl){PK.pg=(PK.pg+dl+3)%3;pkTone(dl>0?660:520);pkDraw();PK.happy=performance.now()+900}
+function pkPage(dl){PK.pg=(PK.pg+dl+4)%4;pkTone(dl>0?660:520);pkDraw();PK.happy=performance.now()+900}
 function pk3D(){const cv=$("pkPip");if(!cv||!window.THREE||PK.r)return;const T=THREE;try{const r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);
  const S=new T.Scene();S.add(new T.HemisphereLight(0xfffbe0,0x6a8a2a,.8));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(2,4,4);S.add(dl);const cam=new T.PerspectiveCamera(30,4/3*1.28,.1,20);cam.position.set(0,.95,4.4);cam.lookAt(0,.68,0);
  const P=mkPip(T);S.add(P);P.children.forEach(o=>{if(o.geometry&&o.geometry.type==="CircleGeometry")o.material.color.set(0x2f4a12)});PK.r={r,S,cam,P,t0:performance.now()};
@@ -5818,6 +5846,21 @@ function pkInit(){if(!$("pkScr"))return;document.body.classList.add("pocket");
  let sx=null;$("pkScr").addEventListener("pointerdown",e=>sx=e.clientX);$("pkScr").addEventListener("pointerup",e=>{if(sx!=null&&Math.abs(e.clientX-sx)>30)pkPage(e.clientX<sx?1:-1);sx=null});
  pkDraw();loadThree(()=>pk3D());setInterval(pkDraw,60000)}
 setTimeout(pkInit,0);
+
+
+/* ---- PWA: manifest, service worker, install ---- */
+function appInit(){const h=location.hostname,ok=location.protocol==="https:"&&/github\.io$/.test(h)||h==="localhost";
+ const _st=setTab;setTab=function(t,p){_st(t,p);const x=$("idx");if(x){x.classList.remove("tabin");void x.offsetWidth;x.classList.add("tabin")}};
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(ios&&!standalone&&ok)document.body.classList.add("ios-tab");
+ if(!ok)return;
+ const add=(rel,href,extra)=>{const l=document.createElement("link");l.rel=rel;l.href=href;if(extra)Object.assign(l,extra);document.head.appendChild(l)};
+ add("manifest","manifest.webmanifest");add("apple-touch-icon","apple-touch-icon.png");add("icon","icon-192.png",{type:"image/png"});
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ let ev=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;const b=$("pkInst");if(b)b.hidden=false});
+ $("pkInst").onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch{}ev=null;$("pkInst").hidden=true};
+ addEventListener("appinstalled",()=>{$("pkInst").hidden=true})}
+setTimeout(appInit,0);
 
 function hubInit(){if(document.getElementById("pkScr"))return;try{const T=window.THREE;TK.init(T);const cvh=$("hubc"),R=new T.WebGLRenderer({canvas:cvh,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
  const hr=new Date().getHours(),PH=hr>=5&&hr<8?"dawn":hr>=8&&hr<16?"day":hr>=16&&hr<19?"dusk":"night",SKY={dawn:["#7a8fd6","#f3b4c4","#ffe0c0"],day:["#7cc3f0","#b9e2f5","#f6efe0"],dusk:["#5c5fc4","#b989d0","#ffb39c","#ffd9b8"],night:["#0f1033","#26265e","#43357a"]}[PH],FOG={dawn:0xf3c4c4,day:0xd8eef5,dusk:0xe9a7b0,night:0x2a285e}[PH];{let st="";if(PH==="night"){const r=[];for(let i=0;i<70;i++){const x=(i*37.3)%100,y=(i*53.7)%62,s=i%5===0?2:1.2;r.push(`radial-gradient(${s}px ${s}px at ${x.toFixed(1)}% ${y.toFixed(1)}%,rgba(255,250,243,${i%3?.55:.9}),transparent)`)}st=r.join(",")+","}$("hub").style.background=`${st}linear-gradient(${SKY.join(",")})`}$("hub").classList.toggle("hub-night",PH==="night");$("hub").dataset.ph=PH;
