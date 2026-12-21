@@ -635,7 +635,7 @@ function words(){if(LANG==="my"){const m=myList();return m.length>=4?m:null}retu
 let DIR=store.get("dir","wm");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function dayLog(){return store.get("days",{})}
-function streak(){const L=dayLog();let s=0;const d=new Date();if((L[today()]||0)<GOAL)d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if((L[k]||0)>=GOAL){s++;d.setDate(d.getDate()-1)}else break}return s}
+const STREAK_MIN=5;function streakInfo(){const L=dayLog(),key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");let s=0,sh=1,used=0,pend=0;const d=new Date();if((L[key(d)]||0)<STREAK_MIN)d.setDate(d.getDate()-1);for(let i=0;i<3000;i++){if((L[key(d)]||0)>=STREAK_MIN){s++;used+=pend;pend=0;if(s%7===0)sh=Math.min(2,sh+1)}else if(sh>0){sh--;pend++}else break;d.setDate(d.getDate()-1)}return{s,used}}function streak(){return streakInfo().s}
 const GOAL=20;
 const sw=w=>Object.assign([w[2],"",w[0],w[3],w[4],w[5]],{_o:w});
 const Q={W:[],bag:[],again:[],missed:new Map(),prac:new Set(),
@@ -6111,6 +6111,16 @@ setTimeout(storyInit,0);
 const _pkd=pkDraw;pkDraw=function(){_pkd();const st=ST[LANG]||ST.ko,fm=$("pkFm");if(fm)fm.textContent=`FM ${st.fm} ${LANGS[LANG].name}`;
  const p=epProg(),ch=$("pkCh");if(ch)ch.textContent=p>=12?"Season done":`Ep.${p+1}/12`;const pc=document.querySelector('.pk-pg[data-pg="2"] .pk-m');if(pc)pc.textContent=p>=12?"Press A to replay the finale":`“${EPS[p][1]}” · press A`;
  const mq=$("pkMq");if(mq){const parts=[];["ko","ja","es","wk"].forEach(k=>{parts.push(`<span>${esc(ST[k].hi)}</span>`);(DATA[k]||[]).slice(3,7).forEach(w=>parts.push(`<span>${esc(w[0])}</span>`))});const h=parts.join("");mq.innerHTML=h+h}}
+
+
+/* near-miss: tell the player how close they were, and make "again" the easy choice */
+{const _eg=endGame;endGame=function(s){const prev=(typeof cur!=="undefined"&&cur)?bestOf(cur):null,was=state;_eg(s);if(was!=="play"||state!=="over"||MIX.on)return;
+ setTimeout(()=>{const ab=$("againB"),ob=$("oBest");if(!ab||!ob)return;ab.textContent="Play again";if(prev!=null&&s>0&&s<prev&&s>=prev*.7){const gap=prev-s;ob.textContent=`Only ${gap}${cur.unit||""} short of your best. You've got this.`;ab.textContent="One more round"}else if(prev!=null&&s>prev){ob.textContent="New best. Pip is doing a little dance."}},80)}}
+/* welcome back, without guilt */
+function welcomeBack(){const last=store.get("last_seen",null),t=today();store.set("last_seen",t);if(!last||last===t)return null;const gap=Math.round((new Date(t)-new Date(last))/864e5);if(gap<2)return null;const si=streakInfo();
+ return si.s&&si.used?`Welcome back! The shield covered the days off. ${si.s}-day streak safe.`:gap>6?"Welcome back! Pip kept your words warm. Pick up anywhere.":"Welcome back! No pressure. One quick round is plenty."}
+{const wb=welcomeBack();if(wb){PK.wb=wb;PK.wbUntil=Date.now()+12e4}}
+{const _p=pkDraw;pkDraw=function(){_p();if(PK.wb&&Date.now()<(PK.wbUntil||0)&&PK.pg===0){const el=$("pkSay");if(el)el.textContent=PK.wb}}}
 
 function hubInit(){if(document.getElementById("pkScr"))return;try{const T=window.THREE;TK.init(T);const cvh=$("hubc"),R=new T.WebGLRenderer({canvas:cvh,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
  const hr=new Date().getHours(),PH=hr>=5&&hr<8?"dawn":hr>=8&&hr<16?"day":hr>=16&&hr<19?"dusk":"night",SKY={dawn:["#7a8fd6","#f3b4c4","#ffe0c0"],day:["#7cc3f0","#b9e2f5","#f6efe0"],dusk:["#5c5fc4","#b989d0","#ffb39c","#ffd9b8"],night:["#0f1033","#26265e","#43357a"]}[PH],FOG={dawn:0xf3c4c4,day:0xd8eef5,dusk:0xe9a7b0,night:0x2a285e}[PH];{let st="";if(PH==="night"){const r=[];for(let i=0;i<70;i++){const x=(i*37.3)%100,y=(i*53.7)%62,s=i%5===0?2:1.2;r.push(`radial-gradient(${s}px ${s}px at ${x.toFixed(1)}% ${y.toFixed(1)}%,rgba(255,250,243,${i%3?.55:.9}),transparent)`)}st=r.join(",")+","}$("hub").style.background=`${st}linear-gradient(${SKY.join(",")})`}$("hub").classList.toggle("hub-night",PH==="night");$("hub").dataset.ph=PH;
