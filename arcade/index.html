@@ -46,6 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pick .x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(28,27,58,.07);font-size:16px}
 @media(max-width:700px){.top{flex-direction:column;gap:12px}.lsel{max-width:100%;width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}.lsel::-webkit-scrollbar{display:none}.lsel{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chip{flex:none}.pick{left:16px;right:16px;width:auto}.lsel{max-width:62vw}.chip{min-height:36px;padding:0 11px;font-size:12.5px}.brand b{font-size:24px}}
 @media(max-height:520px) and (min-width:600px){#hub{min-height:100svh}.go,.ghost{min-height:44px}.lsel{max-width:58vw}.chip{min-height:34px}.pick{bottom:12px;padding:14px 16px}.pick h2{font-size:30px}.pick p{margin:6px 0 8px}}
+html body .ov .btn.alt.alt,html body .ov .btn.alt.alt:first-of-type{background:rgba(255,255,255,.7);color:var(--grape);border:1.5px solid rgba(42,30,92,.18);box-shadow:none}html body .ov .btn.alt:hover{background:#fff;border-color:rgba(42,30,92,.35)}html body .ov .btn{transition:transform .12s cubic-bezier(.3,1.6,.5,1),background .15s}html body .ov .btn:active{transform:scale(.96)}html body .ov .btnrow .btn{min-height:50px}
+#cyPop{position:absolute;left:50%;top:92px;transform:translate(-50%,-14px);max-width:min(340px,86vw);padding:10px 16px;border-radius:18px;background:rgba(255,250,243,.95);color:var(--grape);font:600 14px/1.35 var(--ui);text-align:center;box-shadow:0 10px 30px rgba(20,10,50,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1);z-index:6}#cyPop.on{opacity:1;transform:translate(-50%,0)}#cyPop b.g{font-size:22px;color:#ff6fb5;margin-right:4px}#cyPop small{display:block;font-size:11px;opacity:.7;margin-top:2px}#cyLet{position:absolute;left:14px;top:118px;padding:6px 10px;border-radius:12px;background:rgba(42,30,92,.72);color:#fffaf3;font:600 11px var(--ui);z-index:5;backdrop-filter:blur(4px)}#cyLet b{font:800 15px var(--disp,Unbounded),sans-serif;color:#c9f26b;margin-right:2px}#cyLet.done b{color:#ffc95c}@media (prefers-reduced-motion:reduce){#cyPop{transition:none}}
 </style>
 </head>
 <body>
@@ -644,7 +646,7 @@ const MUS={on:false,next:0,step:0,timer:0,keys:{kite:220,comet:196,pop:261.6,mat
 function detailDraw(g){const W=A.W,H=A.H,u=A.u||1,t=performance.now()/1000;
  if(LOWHP&&state==="play"&&!RM){const a=.25+.15*Math.sin(t*6);const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,"rgba(255,80,110,0)");gr.addColorStop(1,`rgba(255,80,110,${a})`);g.fillStyle=gr;g.fillRect(0,0,W,H);if(!detailDraw.hb||t-detailDraw.hb>1.1){detailDraw.hb=t;tone(70,.12,"sine",.08,.8);setTimeout(()=>tone(66,.12,"sine",.06,.8),160)}}
  if(0){const txt=`×${COMBO}`;g.font=sf(30*u,1);const w=g.measureText(txt).width+34,x=W-w-24,y=H-58*u;card(g,x,y,w,40*u,20*u,COMBO>=5?CO:NI,{sb:14,sy:6});g.fillStyle=COMBO>=5?NI:GO;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,x+w/2,y+21*u);g.font=uf(9*u,800);g.fillStyle=COMBO>=5?NI:CR;g.fillText("COMBO",x+w/2,y-8*u);g.textAlign="left";g.textBaseline="alphabetic"}
- if(A.cd>0&&state==="play"){const n=Math.ceil(A.cd),k=A.cd%1;g.fillStyle="rgba(28,27,58,.82)";g.fillRect(0,0,W,H);g.textAlign="center";g.textBaseline="middle";g.fillStyle=CR;g.font=uf(12*u,800);g.fillText((MIX.on?`MIXTAPE ${MIX.i+1} / ${MIX.list.length} · `:"")+cur.name.toUpperCase(),W/2,H*.36);g.save();g.translate(W/2,H*.5);const s=1+(k)*.5;g.scale(s,s);g.globalAlpha=Math.min(1,k*2.5);g.font=sf(120*u,1);g.fillStyle=n>=3?GO:n===2?CO:TE;g.fillText(n>2?"3":n===2?"2":"1",0,0);g.restore();g.font=sf(22*u,1);g.fillStyle=CR;g.fillText(MIX.on?`${MIX.per} right answers, then the next game`:cur.how.split(". ")[0]+".",W/2,H*.64);g.textAlign="left";g.textBaseline="alphabetic"}}
+ if(A.cd>0&&state==="play"){const n=Math.ceil(A.cd),k=A.cd%1;g.fillStyle="rgba(28,27,58,.82)";g.fillRect(0,0,W,H);g.textAlign="center";g.textBaseline="middle";g.fillStyle=CR;g.font=uf(12*u,800);g.fillText((MIX.on?`MIXTAPE ${MIX.i+1} / ${MIX.list.length} · `:"")+cur.name.toUpperCase(),W/2,H*.36);g.save();g.translate(W/2,H*.5);const s=1+(k)*.5;g.scale(s,s);g.globalAlpha=Math.min(1,k*2.5);g.font=sf(120*u,1);g.fillStyle=n>=3?GO:n===2?CO:TE;g.fillText(n>2?"3":n===2?"2":"1",0,0);g.restore();{const tx=MIX.on?`${MIX.per} right answers, then the next game`:cur.how.split(". ")[0]+".",mw=W*.86;let fs=22*u;g.font=sf(fs,1);while(g.measureText(tx).width>mw&&fs>15*u){fs-=1;g.font=sf(fs,1)}g.fillStyle=CR;if(g.measureText(tx).width<=mw)g.fillText(tx,W/2,H*.64);else{const ws=tx.split(" ");let a="",lines=[];for(const w of ws){const t=a?a+" "+w:w;if(g.measureText(t).width>mw&&a){lines.push(a);a=w}else a=t}lines.push(a);lines.slice(0,3).forEach((l,i)=>g.fillText(l,W/2,H*.64+(i-(Math.min(3,lines.length)-1)/2)*fs*1.25))}}g.textAlign="left";g.textBaseline="alphabetic"}}
 const MIX={on:false,list:[],i:0,ok:0,per:4,lock:0,final:0,ans:0,miss:[]};
 const MIXIDS=["kite","comet","pop","quick","catch","listen","fish","sort","story"];
 function mixStart(){Object.assign(MIX,{on:true,list:shuffle([...MIXIDS]).slice(0,6),i:0,ok:0,lock:0,final:0,ans:0,miss:[]});mixGo()}
@@ -1234,7 +1236,7 @@ const HUB={};
 function loadThree(cb){if(window.THREE)return cb();let s=document.querySelector("script[data-three]");if(!s){s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.dataset.three=1;document.head.appendChild(s)}s.addEventListener("load",cb);s.addEventListener("error",()=>$("hub").classList.add("nogl"))}
 /* ---------- 3D characters: Pip sculpted from the design art, and Pip only ---------- */
 const C3={};
-const HATS=[["navy","Navy","#2c2d68","#24255a","Pip's own",()=>true],["coral","Coral","#ff8f7a","#e8705c","Earn your first star",()=>BADGES[0][4]()],["teal","Teal","#2ec4b6","#1f9e93","Practise 3 days in a row",()=>streak()>=3],["gold","Gold","#ffc95c","#e0a030","Finish 6 story episodes",()=>((store.get("story_"+LANG,{p:0}).p)|0)>=6],["lavender","Lavender","#b8a9ff","#9a88f0","Know 25 words",()=>mastered()>=25],["rose","Rose","#ff6f91","#e0507a","Finish the story",()=>((store.get("story_"+LANG,{p:0}).p)|0)>=12]];
+const HATS=[["navy","Navy","#2c2d68","#24255a","Pip's own",()=>true],["coral","Coral","#ff8f7a","#e8705c","Earn your first star",()=>BADGES[0][4]()],["teal","Teal","#2ec4b6","#1f9e93","Practise 3 days in a row",()=>streak()>=3],["gold","Gold","#ffc95c","#e0a030","Finish 6 story episodes",()=>((store.get("story_"+LANG,{p:0}).p)|0)>=6],["lavender","Lavender","#b8a9ff","#9a88f0","Know 25 words",()=>mastered()>=25],["star","Starlight","#7c6cff","#4b3bc9","Find every letter in the night city",()=>!!store.get("cityl_done")],["rose","Rose","#ff6f91","#e0507a","Finish the story",()=>((store.get("story_"+LANG,{p:0}).p)|0)>=12]];
 function hatOk(h){try{return!!h[5]()}catch{return false}}
 function pipHat(){const id=store.get("pip_hat","navy"),h=HATS.find(x=>x[0]===id&&hatOk(x))||HATS[0];return[h[2],h[3]]}
 function pipHatApply(){if(!C3.pips||!window.THREE)return;const c=pipHat();C3.pips.forEach(p=>{p.hm.color.set(c[0]).convertSRGBToLinear();p.hr.color.set(c[1]).convertSRGBToLinear()})}
@@ -5206,6 +5208,7 @@ const LANDMARKS=[["Bakery","quick"],["Post office","match"],["Bus depot","run"],
 function cityRand(seed){let s=seed>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
 function cityLoad(onp){if(CITY.loading)return CITY.loading;const T=THREE,L=new T.GLTFLoader();
  CITY.loading=new Promise((res,rej)=>L.load(KK_URL.city,g=>{CITY.base={};for(const c of g.scene.children)CITY.base[c.name]=c;g.scene.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.material){m.material.emissive=new T.Color(0x241640);if(m.material.map){m.material.map.anisotropy=4;m.material.emissiveMap=m.material.map;m.material.emissiveIntensity=.55}}}});res(CITY)},e=>{onp&&onp(e.total?e.loaded/e.total:.5)},rej));return CITY.loading}
+function cityGround(o,top){o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o);if(isFinite(bb.min.y))o.position.y+=top-bb.min.y;return o}
 function cityPart(n,s=4){const b=CITY.base[n];if(!b)return new THREE.Group();const o=b.clone(true);o.scale.multiplyScalar(s);return o}
 function cityGlowTex(col,soft){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,col);g.addColorStop(soft?.15:.35,col.replace(/[\d.]+\)$/,".35)"));g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
 /* signs: a canvas per sign; blank = static, lit = neon word */
@@ -5222,11 +5225,12 @@ function cityBuild(){const T=THREE,cv=$("cyc");const R=new T.WebGLRenderer({canv
  const rnd=cityRand([...LANG].reduce((a,c)=>a*31+c.charCodeAt(0),11));
  // ground
  const gm=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x221a48}));gm.rotation.x=-Math.PI/2;gm.position.y=-.02;gm.receiveShadow=true;S.add(gm);
+ {const rp=cityPart("road_straight");rp.updateMatrixWorld(true);const rb=new T.Box3().setFromObject(rp);CITY.roadTop=isFinite(rb.max.y)?rb.max.y:0}
  const solid=[],roads=[],bspots=[];const isRoad=i=>i%3===0;
  for(let i=-CN;i<=CN;i++)for(let j=-CN;j<=CN;j++){const x=i*CS,z=j*CS,ri=isRoad(i),rj=isRoad(j);
   if(ri||rj){let p;if(ri&&rj)p=cityPart("road_junction");else{p=cityPart("road_straight");if(ri)p.rotation.y=Math.PI/2}p.position.set(x,0,z);S.add(p);roads.push([x,z,ri,rj]);
-   if(!(ri&&rj)&&rnd()<.55){const l=cityPart("streetlight",4.2);const sd=rnd()<.5?-1:1;if(ri){l.position.set(x+sd*3.4,0,z);l.rotation.y=sd>0?Math.PI:0}else{l.position.set(x,0,z+sd*3.4);l.rotation.y=sd>0?-Math.PI/2:Math.PI/2}S.add(l);const gl=new T.Sprite(new T.SpriteMaterial({map:cityGlowTex("rgba(255,190,110,1)"),blending:T.AdditiveBlending,depthWrite:false,fog:false}));gl.scale.set(4,4,1);gl.position.set(l.position.x,3.9,l.position.z);S.add(gl);const pool=new T.Mesh(new T.CircleGeometry(3.2,24),new T.MeshBasicMaterial({map:cityGlowTex("rgba(255,170,90,.55)",1),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(l.position.x,.06,l.position.z);S.add(pool)}
-   if(!(ri&&rj)&&rnd()<.22){const c=cityPart(["car_taxi","car_sedan","car_hatchback"][(rnd()*3)|0],3.6);c.position.set(x+(ri?(rnd()<.5?-1.6:1.6):0),0,z+(rj?(rnd()<.5?-1.6:1.6):0));c.rotation.y=ri?0:Math.PI/2;S.add(c);solid.push({x:c.position.x,z:c.position.z,hx:ri?.9:1.8,hz:ri?1.8:.9,h:1.5})}}
+   if(!(ri&&rj)&&rnd()<.55){const l=cityPart("streetlight",4.2);l.userData.kind="light";l.position.y=CITY.roadTop;const sd=rnd()<.5?-1:1;if(ri){l.position.set(x+sd*3.4,CITY.roadTop,z);l.rotation.y=sd>0?Math.PI:0}else{l.position.set(x,CITY.roadTop,z+sd*3.4);l.rotation.y=sd>0?-Math.PI/2:Math.PI/2}S.add(l);const gl=new T.Sprite(new T.SpriteMaterial({map:cityGlowTex("rgba(255,190,110,1)"),blending:T.AdditiveBlending,depthWrite:false,fog:false}));gl.scale.set(4,4,1);gl.position.set(l.position.x,3.9+CITY.roadTop,l.position.z);S.add(gl);const pool=new T.Mesh(new T.CircleGeometry(3.2,24),new T.MeshBasicMaterial({map:cityGlowTex("rgba(255,170,90,.55)",1),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(l.position.x,CITY.roadTop+.03,l.position.z);S.add(pool)}
+   if(!(ri&&rj)&&rnd()<0){const c=cityPart(["car_taxi","car_sedan","car_hatchback"][(rnd()*3)|0],3.6);c.position.set(x+(ri?(rnd()<.5?-1.6:1.6):0),0,z+(rj?(rnd()<.5?-1.6:1.6):0));c.rotation.y=ri?0:Math.PI/2;c.userData.kind="car";cityGround(c,CITY.roadTop);S.add(c);solid.push({x:c.position.x,z:c.position.z,hx:ri?.9:1.8,hz:ri?1.8:.9,h:new T.Box3().setFromObject(c).max.y})}}
   else{bspots.push([i,j])}}
  // buildings: face the nearest road
  const names=Object.keys(CB_H);CITY.blds=[];
@@ -5255,15 +5259,16 @@ function cityBuild(){const T=THREE,cv=$("cyc");const R=new T.WebGLRenderer({canv
   const lt=new T.CanvasTexture(lc);lt.encoding=T.sRGBEncoding;const lb=new T.Sprite(new T.SpriteMaterial({map:lt,fog:false,depthTest:false}));lb.scale.set(6,1.5,1);lb.position.set(x,y+5.2,z);lb.renderOrder=5;S.add(lb);
   const beam=new T.Mesh(new T.CylinderGeometry(1.4,1.4,80,16,1,true),new T.MeshBasicMaterial({color:0xff6fb5,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));beam.position.set(x,y+40,z);S.add(beam);
   CITY.lm.push({x,y,z,lb,beam,nm})});
+ try{cityExtrasBuild(S,T,rnd)}catch(e){console.error("cityx",e)}
  // the Hush: drifting puffs
  const pt=cityGlowTex("rgba(196,190,225,1)",1);CITY.puffs=[];for(let i=0;i<46;i++){const p=new T.Sprite(new T.SpriteMaterial({map:pt,transparent:true,depthWrite:false,opacity:.3}));const s=10+rnd()*16;p.scale.set(s,s*.55,1);p.position.set((rnd()-.5)*90,2+rnd()*12,(rnd()-.5)*90);p.userData={o:.22+rnd()*.2,v:.4+rnd()*.8};S.add(p);CITY.puffs.push(p)}
  // rain on some nights
  CITY.rain=null;if(dayNum()%3===0){const n=900,g=new T.BufferGeometry(),pos=new Float32Array(n*6);for(let i=0;i<n;i++){const x=(Math.random()-.5)*80,y=Math.random()*40,z=(Math.random()-.5)*80;pos.set([x,y,z,x,y+.7,z],i*6)}g.setAttribute("position",new T.BufferAttribute(pos,3));CITY.rain=new T.LineSegments(g,new T.LineBasicMaterial({color:0x9a90d0,transparent:true,opacity:.45}));S.add(CITY.rain)}
  // Pip
  const P=mkPip(T);P.scale.setScalar(1.25);S.add(P);
- Object.assign(CITY,{R,S,cam,P,solid,px:0,pz:CS*3,py:0,vy:0,ground:true,face:Math.PI,yaw:Math.PI,flaps:3});
+ Object.assign(CITY,{R,S,cam,P,solid,px:0,pz:CS*3,py:CITY.roadTop||0,vy:0,ground:true,face:Math.PI,yaw:Math.PI,flaps:3});
  cityRefreshSigns()}
-function cityFloor(x,z,y){let f=0,blk=false;for(const s of CITY.solid){if(Math.abs(x-s.x)<s.hx+.35&&Math.abs(z-s.z)<s.hz+.35){if(y>=s.h-.6)f=Math.max(f,s.h);else blk=true}}return{f,blk}}
+function cityFloor(x,z,y){let f=CITY.roadTop||0,blk=false;for(const s of CITY.solid){if(Math.abs(x-s.x)<s.hx+.35&&Math.abs(z-s.z)<s.hz+.35){if(y>=s.h-.6)f=Math.max(f,s.h);else blk=true}}return{f,blk}}
 function cityNear(){const P={x:CITY.px,y:CITY.py,z:CITY.pz};let best=null,bd=4.6;
  for(const S of CITY.signs){const d=Math.hypot(S.x-P.x,S.z-P.z),dy=Math.abs(S.y-P.y-1);if(d<bd&&dy<4.2){bd=d;best={k:"sign",S}}}
  const e=epProg(),L=CITY.lm[Math.min(11,e)];if(L){const d=Math.hypot(L.x-P.x,L.z-P.z);if(d<5&&Math.abs(L.y-P.y)<3)best={k:"ep",L}}return best}
@@ -5274,9 +5279,59 @@ function cityAct(){const n=CITY.near;if(!n)return;if(n.k==="ep"){cityPause(true)
 function cityQuiz(S){const W=words()||DATA.ko,opts=[S.word];let g=0;while(opts.length<3&&g++<60){const o=W[Math.floor(Math.random()*W.length)];if(!opts.some(x=>x[0]===o[0]))opts.push(o)}opts.sort(()=>Math.random()-.5);
  CITY.quiz=S;CITY.tries=0;$("cyQ").hidden=false;$("cyQt").textContent=S.st==="due"?`This sign is fading. It said “${S.word[2]}”.`:`The Hush wiped this sign. It said “${S.word[2]}”.`;
  $("cyQc").innerHTML=opts.map(o=>`<button data-w="${esc(o[0])}">${esc(o[0])}</button>`).join("");setTimeout(()=>{const b=$("cyQc").querySelector("button");b&&b.focus()},50)}
+/* ================= Night City extras: traffic, letters to find, fireflies, shooting stars, lanterns ================= */
+const CX={cars:[],letters:[],flies:[],lanterns:[],star:null,nextStar:0,got:new Set()};
+function cxKey(){return "cityl_"+LANG}
+function cxPop(html,ms){let e=$("cyPop");if(!e){e=document.createElement("div");e.id="cyPop";e.setAttribute("role","status");e.setAttribute("aria-live","polite");$("city").appendChild(e)}
+ e.innerHTML=html;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(CX.popT);CX.popT=setTimeout(()=>e.classList.remove("on"),ms||3200)}
+function cxChime(up){try{const f=[523,659,784,1046];(up?f:f.slice(0,2)).forEach((n,i)=>tone(n,.12,"sine",.045,1+i*0))}catch{}}
+function cxGlyphTex(ch,col){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,col.replace("1)",".55)"));g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
+ x.font="900 62px 'Noto Sans KR','Noto Sans JP',Unbounded,sans-serif";x.textAlign="center";x.textBaseline="middle";x.lineWidth=8;x.strokeStyle="rgba(42,30,92,.85)";x.strokeText(ch,64,68);x.fillStyle="#fffaf3";x.fillText(ch,64,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function cityExtrasBuild(S,T,rnd){
+ const top=CITY.roadTop||0;CX.cars=[];CX.letters=[];CX.flies=[];CX.lanterns=[];CX.star=null;CX.nextStar=performance.now()+20000+rnd()*20000;
+ // traffic: a few cars drive the avenues and stop for Pip
+ const lines=[-3,0,3];const types=["car_taxi","car_sedan","car_hatchback"];
+ for(let n=0;n<8;n++){const along=n%2?"x":"z",lane=lines[n%3]*CS,dir=n%4<2?1:-1,off=(dir>0?-1.6:1.6),c=cityPart(types[n%3],3.6);
+  c.rotation.y=along==="z"?(dir>0?0:Math.PI):(dir>0?Math.PI/2:-Math.PI/2);cityGround(c,top);
+  const hl=new T.Sprite(new T.SpriteMaterial({map:cityGlowTex("rgba(255,236,180,1)"),blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true,opacity:.55}));hl.scale.set(2.2,1.3,1);hl.position.set(0,.6,1.6);c.add(hl);
+  const tl=new T.Sprite(new T.SpriteMaterial({map:cityGlowTex("rgba(255,70,90,1)"),blending:T.AdditiveBlending,depthWrite:false,fog:false,opacity:.8}));tl.scale.set(1.4,.9,1);tl.position.set(0,.55,-1.5);c.add(tl);
+  S.add(c);CX.cars.push({o:c,along,lane:lane+off,dir,pos:-44+n*11.5,sp:5+rnd()*2,v:0})}
+ // letters to find: first letters of this station's words, floating over streets and roofs
+ const W=(words()||DATA.ko),seen=new Set(),chars=[];for(const w of W){const ch=[...String(w[0]).replace(/^(el|la|los|las) /,"")][0];if(ch&&!seen.has(ch)){seen.add(ch);chars.push([ch,w])}if(chars.length>=20)break}
+ CX.got=new Set(store.get(cxKey(),[]));const cols=["rgba(201,242,107,1)","rgba(255,111,181,1)","rgba(255,201,92,1)","rgba(155,232,208,1)"];
+ chars.forEach(([ch,w],i)=>{let x,z,y;if(i%3===2&&CITY.blds.length){const b=CITY.blds[(i*7)%CITY.blds.length];x=b.x;z=b.z;y=b.h+1.4}else{const ln=[-3,0,3][i%3]*CS,t=-36+((i*17)%72);if(i%2){x=ln+((i%4)-1.5)*.9;z=t}else{x=t;z=ln+((i%4)-1.5)*.9}y=top+1.5+(i%3)*.6}
+  const sp=new T.Sprite(new T.SpriteMaterial({map:cxGlyphTex(ch,cols[i%4]),transparent:true,depthWrite:false}));sp.scale.set(1.5,1.5,1);sp.position.set(x,y,z);sp.visible=!CX.got.has(ch);S.add(sp);CX.letters.push({sp,ch,w,x,y,z,ph:rnd()*6})});
+ // fireflies around the streetlamps
+ const ft=cityGlowTex("rgba(214,255,150,1)");const lamps=[];S.traverse(o=>{if(o.userData&&o.userData.kind==="light")lamps.push(o)});
+ lamps.slice(0,14).forEach((l,i)=>{for(let k=0;k<3;k++){const f=new T.Sprite(new T.SpriteMaterial({map:ft,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.8}));f.scale.set(.32,.32,1);S.add(f);CX.flies.push({f,cx:l.position.x,cz:l.position.z,cy:top+1.2+rnd()*1.8,r:.6+rnd()*1.2,ph:rnd()*6,sp:.6+rnd()*.8})}});
+ // shooting star (reused)
+ const st=new T.Sprite(new T.SpriteMaterial({map:cityGlowTex("rgba(255,250,230,1)"),blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));st.scale.set(10,1.1,1);st.visible=false;S.add(st);CX.star={sp:st,t:-1};
+ cxHud()}
+function cxHud(){const n=CX.got.size,tot=CX.letters.length;let e=$("cyLet");if(!e){e=document.createElement("div");e.id="cyLet";$("city").appendChild(e)}e.innerHTML=`<b>${n}</b><span>/${tot} letters</span>`;e.classList.toggle("done",tot>0&&n>=tot)}
+function cityLanterns(Sg){if(!window.THREE||!CITY.S)return;const T=THREE,tex=cityGlowTex("rgba(255,170,90,1)");for(let i=0;i<4;i++){const l=new T.Sprite(new T.SpriteMaterial({map:tex,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));l.scale.set(.9,1.2,1);l.position.set(Sg.x+(Math.random()-.5)*2,(Sg.y||4)+.5,Sg.z+(Math.random()-.5)*2);CITY.S.add(l);CX.lanterns.push({l,v:1.1+Math.random()*.8,w:Math.random()*6,life:0})}}
+function cityExtras(t,dt,now){if(!CX.star)return;const px=CITY.px,pz=CITY.pz,py=CITY.py;
+ // cars
+ for(const c of CX.cars){const cx=c.along==="x"?c.pos:c.lane,cz=c.along==="x"?c.lane:c.pos;const ax=c.along==="x"?c.dir:0,az=c.along==="z"?c.dir:0;
+  const ahead=(px-cx)*ax+(pz-cz)*az,side=Math.abs((px-cx)*az-(pz-cz)*ax);const stop=ahead>0&&ahead<5&&side<1.6&&py<(CITY.roadTop||0)+2.2;
+  const target=stop?0:c.sp;c.v+=(target-c.v)*Math.min(1,dt*(stop?6:1.5));c.pos+=c.v*c.dir*dt;if(c.pos>46)c.pos=-46;if(c.pos<-46)c.pos=46;
+  c.o.position.x=c.along==="x"?c.pos:c.lane;c.o.position.z=c.along==="x"?c.lane:c.pos;
+  if(stop&&!c.honked){c.honked=1;try{tone(392,.09,"triangle",.03);tone(392,.09,"triangle",.03,.14)}catch{}}if(!stop)c.honked=0}
+ // letters: bob, spin, collect
+ for(const L of CX.letters){if(!L.sp.visible)continue;L.sp.position.y=L.y+Math.sin(t*1.6+L.ph)*.18;L.sp.material.rotation=Math.sin(t+L.ph)*.12;
+  if(Math.hypot(L.x-px,L.z-pz)<1.5&&Math.abs(L.sp.position.y-(py+.8))<1.6){L.sp.visible=false;CX.got.add(L.ch);store.set(cxKey(),[...CX.got]);cxChime(true);try{say(L.w[0],1)}catch{}
+   const n=CX.got.size,tot=CX.letters.length;cxPop(n>=tot?`<b>Every letter found!</b> Pip earned a starlight beret. Try it on in the Me tab.`:`<b class="g">${esc(L.ch)}</b> as in <b>${esc(L.w[0])}</b> · ${esc(L.w[2])}<small>${n} of ${tot} letters found</small>`,n>=tot?5200:3000);cxHud();if(n>=tot){store.set("cityl_done",1);try{pipHatApply()}catch{}}}}
+ // fireflies
+ for(const f of CX.flies){const a=t*f.sp+f.ph;f.f.position.set(f.cx+Math.cos(a)*f.r,f.cy+Math.sin(a*1.7)*.4,f.cz+Math.sin(a)*f.r);f.f.material.opacity=.45+.45*Math.sin(t*3+f.ph)}
+ // lanterns from a freshly lit sign
+ for(let i=CX.lanterns.length-1;i>=0;i--){const L=CX.lanterns[i];L.life+=dt;L.l.position.y+=L.v*dt;L.l.position.x+=Math.sin(t+L.w)*.3*dt;L.l.material.opacity=Math.max(0,1-L.life/9);if(L.life>9){CITY.S.remove(L.l);CX.lanterns.splice(i,1)}}
+ // shooting star: now and then, with a word to wish on
+ const S=CX.star;if(S.t<0&&now>CX.nextStar){S.t=0;S.a=new THREE.Vector3(px-30+Math.random()*20,40+Math.random()*10,pz-40);S.b=S.a.clone().add(new THREE.Vector3(40,-12,10));S.sp.visible=true;
+  const W=(words()||DATA.ko),w=W[Math.floor(Math.random()*W.length)];cxPop(`<b>A shooting star!</b> Pip wishes on <b>${esc(w[0])}</b> · ${esc(w[2])}`,4200);try{tone(1318,.2,"sine",.03);tone(1760,.3,"sine",.025,.12)}catch{}}
+ if(S.t>=0){S.t+=dt/1.4;const k=Math.min(1,S.t);S.sp.position.lerpVectors(S.a,S.b,k);S.sp.material.opacity=Math.sin(k*Math.PI);S.sp.material.rotation=-.28;if(S.t>=1){S.t=-1;S.sp.visible=false;CX.nextStar=now+45000+Math.random()*40000}}}
+
 function cityAnswer(w){const S=CITY.quiz;if(!S)return;const btn=[...$("cyQc").children].find(b=>b.dataset.w===w);
  if(w===S.word[0]){btn&&btn.classList.add("ok");try{fsGrade(S.word[0],CITY.tries?2:3)}catch{}say(S.word[0],1);try{tone(523,.08,"sine",.06);tone(784,.1,"sine",.05,.08);tone(1046,.16,"sine",.05,.16)}catch{}try{const L=dayLog(),d=today();L[d]=(L[d]||0)+1;store.set("days",L)}catch{}
-  setTimeout(()=>{$("cyQ").hidden=true;CITY.quiz=null;S.flash=performance.now();cityRefreshSigns();CITY.cheer=performance.now()+1400},650)}
+  setTimeout(()=>{$("cyQ").hidden=true;CITY.quiz=null;S.flash=performance.now();cityRefreshSigns();try{cityLanterns(S)}catch{}CITY.cheer=performance.now()+1400},650)}
  else{CITY.tries++;try{fsGrade(S.word[0],1)}catch{}btn&&(btn.classList.remove("no"),void btn.offsetWidth,btn.classList.add("no"));if(CITY.tries>=2){const ok=[...$("cyQc").children].find(b=>b.dataset.w===S.word[0]);ok&&ok.classList.add("ok");say(S.word[0],1)}}}
 function cityJump(){if(CITY.ground){CITY.vy=9.5;CITY.ground=false;try{tone(440,.06,"sine",.04);tone(660,.06,"sine",.03,.05)}catch{}}else if(CITY.flaps>0){CITY.flaps--;CITY.vy=Math.max(CITY.vy,9);try{tone(520+CITY.flaps*90,.05,"triangle",.04)}catch{}}}
 function cityPause(p){CITY.paused=p;$("city").style.visibility=p?"hidden":""}
@@ -5298,6 +5353,7 @@ function cityLoop(now){if(!CITY.on)return;requestAnimationFrame(cityLoop);if(EP.
  const cx=CITY.px-Math.sin(CITY.yaw)*CITY.dist*Math.cos(CITY.pitch),cz=CITY.pz-Math.cos(CITY.yaw)*CITY.dist*Math.cos(CITY.pitch),cyy=CITY.py+1.4+CITY.dist*Math.sin(CITY.pitch);
  let k=1;for(let st=1;st>.2;st-=.08){const qx=CITY.px+(cx-CITY.px)*st,qz=CITY.pz+(cz-CITY.pz)*st,qy=CITY.py+1.4+(cyy-CITY.py-1.4)*st;let hit=false;for(const s of CITY.solid){if(s.roof&&Math.abs(qx-s.x)<s.hx+.4&&Math.abs(qz-s.z)<s.hz+.4&&qy<s.h+.3){hit=true;break}}if(!hit){k=st;break}k=st-.08}
  const tx=CITY.px+(cx-CITY.px)*k,tz=CITY.pz+(cz-CITY.pz)*k,ty=CITY.py+1.4+(cyy-CITY.py-1.4)*Math.max(k,.5)+(1-k)*3.2;CITY.cam.position.lerp(new THREE.Vector3(tx,Math.max(1.2,ty),tz),1-Math.exp(-dt*10));CITY.cam.lookAt(CITY.px,CITY.py+1.6,CITY.pz);{const dp=CITY.cam.position.distanceTo(P.position),po=Math.max(.4,Math.min(1,(dp-2.2)/2.6));if(Math.abs((P.userData.po||1)-po)>.02){P.userData.po=po;P.traverse(o=>{if(o.isMesh&&o.material){o.material.transparent=po<.99;o.material.opacity=po;o.material.depthWrite=po>=.99}})}}for(const L of CITY.lm||[]){if(!L.lb)continue;const d=CITY.cam.position.distanceTo(L.lb.position),o=Math.max(0,Math.min(1,(d-7)/9));L.lb.material.transparent=true;L.lb.material.opacity=o;L.lb.visible=o>.02}
+ try{cityExtras(t,dt,now)}catch(e){}
  // world motion
  for(const p of CITY.puffs){p.position.x+=p.userData.v*dt;if(p.position.x>50)p.position.x=-50}
  if(CITY.rain){const a=CITY.rain.geometry.attributes.position;for(let i=0;i<a.count;i+=2){let y=a.getY(i)-30*dt;if(y<0)y+=40;a.setY(i,y);a.setY(i+1,y+.7)}a.needsUpdate=true;CITY.rain.position.set(CITY.px,0,CITY.pz)}
@@ -5331,7 +5387,7 @@ function cityInit(){addEventListener("resize",citySize);
 setTimeout(cityInit,0);
 
 
-if(/[?&]test/.test(location.search))setTimeout(()=>Object.assign(window,{CITY,cityOpen,cityAnswer,cityAct}),0);
+if(/[?&]test/.test(location.search))setTimeout(()=>Object.assign(window,{CITY,CX,cityOpen,cityAnswer,cityAct}),0);
 
 /* move story progress from the old key, once */
 try{for(const k of ["ko","ja","es","wk","my"]){const o=store.get("town_"+k,null);if(o&&store.get("story_"+k,null)==null)store.set("story_"+k,{p:Math.min(12,o.p|0)})}}catch{}
