@@ -1871,8 +1871,8 @@ function deskBuild(S){const T=THREE,t=CITY.tower,y=t.top,m=new T.MeshPhongMateri
 /* ---- grey: where the Hush sits, colour drains out of the world ---- */
 function greyInit(){const T=THREE;if(!CITY.hU){CITY.hU={value:Array.from({length:12},(_,i)=>i===11?new T.Vector4(ISL.x,ISL.z,20,1):new T.Vector4(0,0,10,0))};CITY.wU={value:new T.Vector2(0,0)};CITY.dU={value:0}}}
 function greyMat(M){if(M.userData.gr||!(M.isMeshPhongMaterial||M.isMeshLambertMaterial||M.isMeshStandardMaterial))return;M.userData.gr=1;const old=M.onBeforeCompile,city=/uT/.test(String(old));M.onBeforeCompile=(s,r)=>{old&&old.call(M,s,r);s.uniforms.uHu=CITY.hU;s.uniforms.uWv=CITY.wU;
-  s.vertexShader="uniform vec4 uHu[12];uniform vec2 uWv;varying float vGr;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n{vec2 gp=(modelMatrix*vec4(transformed,1.)).xz;float gg=0.;for(int i=0;i<12;i++)gg=max(gg,uHu[i].w*smoothstep(uHu[i].z,uHu[i].z*.6,distance(gp,uHu[i].xy)));gg=max(gg,uWv.y*smoothstep(uWv.x,uWv.x-7.,distance(gp,vec2(0.,-57.6))));vGr=gg;}");
-  s.fragmentShader="varying float vGr;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\n{float l=dot(gl_FragColor.rgb,vec3(.34,.52,.14));gl_FragColor.rgb=mix(gl_FragColor.rgb,l*vec3(.80,.82,.98)+vec3(.035,.035,.06),vGr*.86);}")};M.customProgramCacheKey=()=>"grey"+(city?"C":"")+M.type;M.needsUpdate=true}
+  s.vertexShader="uniform vec4 uHu[12];uniform vec2 uWv;varying float vGr;\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n{vec2 gp=(modelMatrix*vec4(transformed,1.)).xz;float gg=0.;for(int i=0;i<12;i++)if(uHu[i].w>.01)gg=max(gg,uHu[i].w*smoothstep(uHu[i].z,uHu[i].z*.6,distance(gp,uHu[i].xy)));gg=max(gg,uWv.y*smoothstep(uWv.x,uWv.x-7.,distance(gp,vec2(0.,-57.6))));vGr=gg;}");
+  s.fragmentShader="varying float vGr;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\n{float l=dot(gl_FragColor.rgb,vec3(.34,.52,.14));gl_FragColor.rgb=mix(gl_FragColor.rgb,l*vec3(.76,.80,1.08)+vec3(.02,.02,.06),vGr*.52);}")};M.customProgramCacheKey=()=>"grey"+(city?"C":"")+M.type;M.needsUpdate=true}
 function greyBuild(S){const T=THREE,P=new Set();if(CITY.P)CITY.P.traverse(o=>P.add(o));S.traverse(o=>{if(o.isMesh&&!P.has(o)){const m=o.material;(Array.isArray(m)?m:[m]).forEach(q=>q&&greyMat(q))}});
  // low fog over each quiet district
  const tx=cityGlowTex("rgba(190,188,218,1)",1);CITY.gfog=[];CITY.lm.slice(0,11).forEach((L,i)=>{CITY.hU.value[i].set(L.x,L.z,i===10?12:11,0);for(let k=0;k<3;k++){const p=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));const a=k*2.1+i;p.position.set(L.x+Math.cos(a)*4.5,(i===9?6.4:RT()+hillH(L.x,L.z))+1.1+k*.5,L.z+Math.sin(a)*4.5);p.scale.set(11,4.4,1);S.add(p);CITY.gfog.push({p,i,a,x:p.position.x,z:p.position.z})}})}
@@ -7664,8 +7664,6 @@ return MeshoptDecoder;
 /* four soft taps of shadow instead of seventeen: the same picture for a third of the cost */
 const wShadow4=()=>{const C=THREE.ShaderChunk,s=C.shadowmap_pars_fragment,a=s.indexOf("#if defined( SHADOWMAP_TYPE_PCF )"),b=s.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )");if(a<0||b<0||s.includes("sTp"))return;
  C.shadowmap_pars_fragment=s.slice(0,a)+"#if defined( SHADOWMAP_TYPE_PCF )\nvec2 sTp=shadowCoord.xy*shadowMapSize-.5,sF=smoothstep(0.,1.,fract(sTp)),sB=(floor(sTp)+.5)/shadowMapSize,sX=1./shadowMapSize;shadow=mix(mix(texture2DCompare(shadowMap,sB,shadowCoord.z),texture2DCompare(shadowMap,sB+vec2(sX.x,0.),shadowCoord.z),sF.x),mix(texture2DCompare(shadowMap,sB+vec2(0.,sX.y),shadowCoord.z),texture2DCompare(shadowMap,sB+sX,shadowCoord.z),sF.x),sF.y);\n"+s.slice(b)};
-/* lay down depth first, so each pixel of the street is painted once however many walls stand behind it */
-function wPrepass(S){const T=THREE,D=new T.MeshBasicMaterial({colorWrite:false}),L=[];S.traverse(x=>{if(x.isMesh&&x.material===CITY.cityM&&!x.isInstancedMesh&&!x.userData.pre)L.push(x)});for(const x of L){const m=new T.Mesh(x.geometry,D);m.userData.pre=1;m.renderOrder=-10;m.raycast=()=>{};x.add(m)}}
 /* grain comes from one small picture, which any graphics chip reads for free */
 const wNoise=()=>{if(CITY.nz)return CITY.nz;const T=THREE,d=new Uint8Array(256*256*4);let q=7;for(let i=0;i<65536;i++){q=(q*16807)%2147483647;d[i*4]=d[i*4+1]=d[i*4+2]=q>>>8&255;d[i*4+3]=255}const n=new T.DataTexture(d,256,256,T.RGBAFormat);n.wrapS=n.wrapT=T.RepeatWrapping;n.magFilter=T.LinearFilter;n.minFilter=T.LinearMipmapLinearFilter;n.generateMipmaps=true;n.needsUpdate=true;return CITY.nz=n};
 const wCity=()=>{if(CITY.cityM)return CITY.cityM;wShadow4();const T=THREE;CITY.tU=CITY.tU||{value:0};CITY.lU=CITY.lU||{value:0};CITY.wet=CITY.wet||{value:0};
@@ -7937,7 +7935,7 @@ function cityBuild(){const T=THREE,cv=$("cyc");const R=new T.WebGLRenderer({canv
  try{cityExtrasBuild(S,T,rnd)}catch(e){console.error("cityx",e)}
  try{setTimeout(()=>cityBakerySteam(S,T),0)}catch(e){}
  try{castBuild(S)}catch(e){console.error("cast",e)}
- wBulbs(S);wMerge(S,CITY.stat);wPrepass(S);CITY.stat=[];CITY.gfog=[];CITY.hush=null;
+ wBulbs(S);wMerge(S,CITY.stat);CITY.stat=[];CITY.gfog=[];CITY.hush=null;
  // the Hush: drifting puffs
  const pt=cityGlowTex("rgba(196,190,225,1)",1);CITY.puffs=[];for(let i=0;i<16;i++){const p=new T.Sprite(new T.SpriteMaterial({map:pt,transparent:true,depthWrite:false,opacity:.3}));const s=10+rnd()*16;p.scale.set(s,s*.55,1);p.position.set((rnd()-.5)*90,2+rnd()*12,(rnd()-.5)*90);p.userData={o:.22+rnd()*.2,v:.4+rnd()*.8};S.add(p);CITY.puffs.push(p)}
  // rain on some nights
