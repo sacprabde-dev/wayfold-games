@@ -613,7 +613,7 @@ body.ios-tab .iosnote{display:block}
 :root{--night:#171038;--night2:#231a52;--paper:#fffaf0;--moon:#fff3da;--dusk:#c9bdf5}
 html body{background:var(--night);color:var(--grape)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(23,16,56,.10),rgba(23,16,56,.0) 40%,rgba(23,16,56,.55)),var(--home-w) center 60%/cover no-repeat,var(--night)}
-@media(max-aspect-ratio:1/1){body::before{background:linear-gradient(rgba(23,16,56,.25),rgba(23,16,56,.05) 40%,rgba(23,16,56,.45)),var(--home-t) center bottom/cover no-repeat,var(--night)}}
+@media(max-aspect-ratio:1/1){body::before{background:linear-gradient(rgba(23,16,56,.25),rgba(23,16,56,.05) 40%,rgba(23,16,56,.45)),var(--home-t) left bottom/cover no-repeat,var(--night)}}
 body:not([data-tab=home])::before{background:linear-gradient(rgba(23,16,56,.72),rgba(23,16,56,.86)),var(--home-w) center 40%/cover no-repeat,var(--night)}
 @media(max-aspect-ratio:1/1){body:not([data-tab=home])::before{background:linear-gradient(rgba(23,16,56,.70),rgba(23,16,56,.88)),var(--home-t) center/cover no-repeat,var(--night)}}
 #menu{position:relative;z-index:0}
@@ -714,6 +714,9 @@ body.no-ro .ro{display:none!important}.sm-all,#roB{margin-top:12px;min-height:46
 @media(max-height:520px) and (orientation:landscape){.tune-ov.first{background:linear-gradient(90deg,rgba(23,16,56,.05) 30%,rgba(23,16,56,.8)),var(--home-w) center/cover no-repeat,var(--night)}.tune-ov.first .tune-card{width:min(860px,100%);padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);grid-template-rows:1fr auto auto 1fr;column-gap:28px}.first .tune-pip{grid-column:1;grid-row:1/-1;align-self:end;justify-self:center;max-width:100%;object-fit:contain}.first h2{grid-column:2;grid-row:1;align-self:end;margin:0;white-space:nowrap}.first h2 br{display:none}.first .tune-sub{grid-column:2;grid-row:2;font-size:15px}.first .tune-list{grid-column:2;grid-row:3}.first .tune-st .hi{font-size:18px}
 .sm-t{gap:8px;flex:0 0 auto}.sm-t .fdp{--fz:46px!important}.sm-t .ad{padding-top:4px!important;padding-bottom:0!important}.sm-c .sm-f{width:52px;height:52px}.sm-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:8px 16px}.sm-b>div{margin:0 0 0 auto!important}.sm-in>.sm-r{margin:0}
 #rHow{font-size:14px!important;line-height:1.35!important;margin:4px 0 8px!important}#rNew{margin:0 0 8px}#ready .bx h2{font-size:26px!important;margin:0!important}#ready .bx{padding-top:12px!important}#rNew small{line-height:1.2}}
+/* two lines of message always fit under the three bars */
+.pk-bars{bottom:52px}.pk-say{box-sizing:border-box;min-height:46px}
+@media(max-height:700px){.pk-bars{display:none}}@media(max-width:760px){.top .brand span{display:none!important}}
 </style>
 <section class="idx" id="idx">
 <div class="wrap">
